@@ -4,7 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
-import '../services/auth_service.dart';
+import '../features/auth/data/auth_service.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
