@@ -1,11 +1,11 @@
-
 import 'package:flutter/material.dart';
 
-import '../services/dictionary_service.dart';
+import '../features/dictionary/data/dictionary_service.dart';
 import '../services/grammar_service.dart';
 import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
 import 'word_detail_page.dart';
+import 'grammar_detail_page.dart';
 import 'grammar_detail_page.dart';
 
 enum SearchType {
