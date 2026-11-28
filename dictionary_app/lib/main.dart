@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
 
-import 'localization/app_language.dart';
+import 'core/localization/app_language.dart';
 import 'pages/app_shell.dart';
-import 'config/supabase_config.dart';
+import 'core/config/supabase_config.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future<void> main() async {
