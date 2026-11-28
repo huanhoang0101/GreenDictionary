@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../services/grammar_service.dart';
+import '../features/grammar/data/grammar_service.dart';
 import '../widgets/save_grammar_dialog.dart';
 
 const Color _primaryColor = Color(0xFF35A995);
