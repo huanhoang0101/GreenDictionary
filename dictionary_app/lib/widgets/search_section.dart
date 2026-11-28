@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
-import '../services/dictionary_service.dart';
+import '../features/dictionary/data/dictionary_service.dart';
 import '../pages/search_results_page.dart';
 import '../pages/word_detail_page.dart';
-
 class SearchSection extends StatefulWidget {
   const SearchSection({super.key});
 
