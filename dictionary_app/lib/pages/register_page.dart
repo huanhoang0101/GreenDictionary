@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
-import '../services/auth_service.dart';
+import '../features/auth/data/auth_service.dart';
 import 'login_page.dart';
 
 class RegisterPage extends StatefulWidget {
