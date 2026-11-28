@@ -1,1 +1,1 @@
-export '../../../services/dictionary_service.dart';
+export 'dictionary_service_impl.dart';
