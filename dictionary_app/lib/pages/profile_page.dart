@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 
-import '../services/profile_service.dart';
-import '../services/auth_service.dart';
+import '../features/profile/data/profile_service.dart';
+import '../features/auth/data/auth_service.dart';
 import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
