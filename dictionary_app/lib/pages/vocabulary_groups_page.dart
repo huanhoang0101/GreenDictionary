@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../services/vocabulary_group_service.dart';
-import '../services/saved_vocabulary_service.dart';
+import '../features/vocabulary/data/vocabulary_group_service.dart';
+import '../features/vocabulary/data/saved_vocabulary_service.dart';
 import 'vocabulary_words_page.dart';
 
 class VocabularyGroupsPage extends StatefulWidget {
