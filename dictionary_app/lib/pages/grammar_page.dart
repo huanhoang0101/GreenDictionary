@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../services/grammar_service.dart';
+import '../features/grammar/data/grammar_service.dart';
 import 'grammar_detail_page.dart';
 import 'search_results_page.dart';
 
