@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
-import '../services/profile_service.dart';
+import '../features/auth/data/auth_service.dart';
+import '../features/profile/data/profile_service.dart';
 import 'profile_page.dart';
 
 class DashboardPage extends StatefulWidget {
