@@ -6,7 +6,6 @@ import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
 import 'word_detail_page.dart';
 import 'grammar_detail_page.dart';
-import 'grammar_detail_page.dart';
 
 enum SearchType {
   vocabulary,
