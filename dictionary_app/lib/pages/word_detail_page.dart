@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../localization/app_language.dart';
-import '../services/dictionary_service.dart';
+import '../features/dictionary/data/dictionary_service.dart';
 import '../services/example_sentence_service.dart';
 import '../widgets/save_vocabulary_dialog.dart';
 import 'login_page.dart';
