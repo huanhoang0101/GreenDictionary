@@ -1,1 +1,1 @@
-export '../features/data/example_sentence_service.dart';
+export '../features/dictionary/data/example_sentence_service.dart';
