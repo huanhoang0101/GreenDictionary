@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../localization/app_strings.dart';
+import '../../core/localization/app_strings.dart';
 
 class Footer extends StatelessWidget {
   final AppStrings strings;
