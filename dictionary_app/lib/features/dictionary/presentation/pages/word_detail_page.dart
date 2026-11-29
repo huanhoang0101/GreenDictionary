@@ -198,7 +198,27 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
   List<Map<String, dynamic>> _getSenses(Map<String, dynamic> word) {
     final value = word['sense'] ?? word['senses'];
-    return _asMaps(value);
+
+    return _asMaps(value).where((sense) {
+      final glosses = sense['gloss'];
+
+      if (glosses is! List) return false;
+
+      return glosses.any((gloss) {
+        if (gloss is String) {
+          return gloss.trim().isNotEmpty;
+        }
+
+        if (gloss is Map) {
+          final lang = gloss['lang']?.toString() ?? 'eng';
+          final text = gloss['text']?.toString() ?? '';
+
+          return lang == 'eng' && text.trim().isNotEmpty;
+        }
+
+        return false;
+      });
+    }).toList();
   }
 
   List<String> _getMeanings(Map<String, dynamic> word) {
@@ -481,11 +501,18 @@ class _WordDetailPageState extends State<WordDetailPage> {
   Widget _infoCard({required Widget child}) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF263238).withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: child,
     );
@@ -624,8 +651,12 @@ class _WordDetailPageState extends State<WordDetailPage> {
   Widget _buildSenses(Map<String, dynamic> word, AppLanguage language) {
     final senses = _getSenses(word);
 
+    final title = _label(language, 'Ý nghĩa', '意味', 'Meanings');
+
     if (senses.isEmpty) {
-      final meanings = _getMeanings(word);
+      final meanings = _getMeanings(word)
+          .where((e) => e.trim().isNotEmpty)
+          .toList();
 
       if (meanings.isEmpty) return const SizedBox.shrink();
 
@@ -633,13 +664,28 @@ class _WordDetailPageState extends State<WordDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionTitle(_label(language, 'Ý nghĩa', '意味', 'Meanings')),
+            _sectionTitle(title),
             ...meanings.asMap().entries.map((entry) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  '${entry.key + 1}. ${entry.value}',
-                  style: const TextStyle(fontSize: 16),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '• ',
+                      style: TextStyle(color: Color(0xFF35A995), fontSize: 17),
+                    ),
+                    Expanded(
+                      child: Text(
+                        entry.value,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: Color(0xFF263238),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               );
             }),
@@ -648,148 +694,160 @@ class _WordDetailPageState extends State<WordDetailPage> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(_label(language, 'Ý nghĩa', '意味', 'Meanings')),
-        ...senses.asMap().entries.map((entry) {
-          final index = entry.key;
-          final sense = entry.value;
+    return _infoCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _sectionTitle(title),
 
-          final glosses = sense['gloss'] is List
-              ? (sense['gloss'] as List)
-              : [];
+          ...senses.asMap().entries.map((entry) {
+            final index = entry.key;
+            final sense = entry.value;
 
-          final meanings = glosses
-              .map((gloss) {
-                if (gloss is String) return gloss;
+            final glosses = sense['gloss'] is List
+                ? sense['gloss'] as List
+                : [];
 
-                if (gloss is Map) {
-                  final lang = gloss['lang']?.toString() ?? 'eng';
+            final meanings = glosses
+                .map((gloss) {
+                  if (gloss is String) return gloss.trim();
 
-                  // Chỉ hiển thị nghĩa tiếng Anh từ JMdict.
-                  if (lang != 'eng') return '';
+                  if (gloss is Map) {
+                    final lang = gloss['lang']?.toString() ?? 'eng';
 
-                  return gloss['text']?.toString() ?? '';
-                }
+                    if (lang != 'eng') return '';
 
-                return '';
-              })
-              .where((text) => text.isNotEmpty)
-              .toList();
+                    return gloss['text']?.toString().trim() ?? '';
+                  }
 
-          final pos = sense['pos'] is List
-              ? List<dynamic>.from(sense['pos'])
-              : <dynamic>[];
+                  return '';
+                })
+                .where((text) => text.isNotEmpty)
+                .toList();
 
-          final misc = sense['misc'] is List
-              ? List<dynamic>.from(sense['misc'])
-              : <dynamic>[];
+            if (meanings.isEmpty) {
+              return const SizedBox.shrink();
+            }
 
-          final fields = sense['field'] is List
-              ? List<dynamic>.from(sense['field'])
-              : <dynamic>[];
+            final pos = sense['pos'] is List
+                ? List<dynamic>.from(sense['pos'])
+                : <dynamic>[];
 
-          final info = sense['s_inf'] is List
-              ? List<dynamic>.from(sense['s_inf'])
-              : <dynamic>[];
+            final misc = sense['misc'] is List
+                ? List<dynamic>.from(sense['misc'])
+                : <dynamic>[];
 
-          final related = sense['xref'] is List
-              ? List<dynamic>.from(sense['xref'])
-              : <dynamic>[];
+            final fields = sense['field'] is List
+                ? List<dynamic>.from(sense['field'])
+                : <dynamic>[];
 
-          final antonyms = sense['ant'] is List
-              ? List<dynamic>.from(sense['ant'])
-              : <dynamic>[];
+            final info = sense['s_inf'] is List
+                ? List<dynamic>.from(sense['s_inf'])
+                : <dynamic>[];
 
-          return _infoCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${_label(language, 'Nghĩa', '意味', 'Sense')} ${index + 1}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF35A995),
-                  ),
-                ),
-                const SizedBox(height: 10),
+            final related = sense['xref'] is List
+                ? List<dynamic>.from(sense['xref'])
+                : <dynamic>[];
 
-                ...meanings.asMap().entries.map((meaning) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '• ${meaning.value}',
-                      style: const TextStyle(fontSize: 16),
+            final antonyms = sense['ant'] is List
+                ? List<dynamic>.from(sense['ant'])
+                : <dynamic>[];
+
+            return Padding(
+              padding: EdgeInsets.only(top: index == 0 ? 0 : 16, bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (senses.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '${_label(language, 'Nghĩa', '意味', 'Sense')} ${index + 1}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF35A995),
+                        ),
+                      ),
                     ),
-                  );
-                }),
 
-                if (pos.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _label(language, 'Loại từ', '品詞', 'Part of speech'),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  _tagList(pos, language: language),
-                ],
+                  ...meanings.map((meaning) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            '• ',
+                            style: TextStyle(
+                              color: Color(0xFF35A995),
+                              fontSize: 17,
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              meaning,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.5,
+                                color: Color(0xFF263238),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
 
-                if (misc.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Miscellaneous',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  _tagList(misc, language: language, category: 'misc'),
-                ],
+                  if (pos.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    _tagList(pos, language: language),
+                  ],
 
-                if (fields.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Field',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  _tagList(fields, language: language, category: 'field'),
-                ],
+                  if (misc.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    _tagList(misc, language: language, category: 'misc'),
+                  ],
 
-                if (info.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Additional information',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  ...info.map((item) => Text('• $item')),
-                ],
+                  if (fields.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _tagList(fields, language: language, category: 'field'),
+                  ],
 
-                if (related.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Related words',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  _tagList(related),
-                ],
+                  if (info.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    ...info.map(
+                      (item) => Text(
+                        '• $item',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF64747A),
+                        ),
+                      ),
+                    ),
+                  ],
 
-                if (antonyms.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Antonyms',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  _tagList(antonyms),
+                  if (related.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _tagList(related),
+                  ],
+
+                  if (antonyms.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _tagList(antonyms),
+                  ],
+
+                  if (index != senses.length - 1)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Divider(height: 1, color: Color(0xFFE8EFED)),
+                    ),
                 ],
-              ],
-            ),
-          );
-        }),
-      ],
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
@@ -804,6 +862,74 @@ class _WordDetailPageState extends State<WordDetailPage> {
         query: query,
         language: language,
         limit: 8,
+      ),
+    );
+  }
+
+  Widget _buildHighlightedJapanese(String sentence, List<String> candidates) {
+    final terms =
+        candidates.where((term) => term.trim().isNotEmpty).toSet().toList()
+          ..sort((a, b) => b.length.compareTo(a.length));
+
+    String? matchedTerm;
+
+    for (final term in terms) {
+      if (sentence.contains(term)) {
+        matchedTerm = term;
+        break;
+      }
+    }
+
+    if (matchedTerm == null) {
+      return Text(
+        sentence,
+        style: const TextStyle(
+          fontSize: 16,
+          height: 1.7,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF263238),
+        ),
+      );
+    }
+
+    final spans = <TextSpan>[];
+    int currentIndex = 0;
+
+    while (currentIndex < sentence.length) {
+      final matchIndex = sentence.indexOf(matchedTerm, currentIndex);
+
+      if (matchIndex == -1) {
+        spans.add(TextSpan(text: sentence.substring(currentIndex)));
+        break;
+      }
+
+      if (matchIndex > currentIndex) {
+        spans.add(TextSpan(text: sentence.substring(currentIndex, matchIndex)));
+      }
+
+      spans.add(
+        TextSpan(
+          text: matchedTerm,
+          style: const TextStyle(
+            color: Color(0xFF168F7B),
+            fontWeight: FontWeight.bold,
+            backgroundColor: Color(0xFFE5F4F1),
+          ),
+        ),
+      );
+
+      currentIndex = matchIndex + matchedTerm.length;
+    }
+
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(
+          fontSize: 16,
+          height: 1.7,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF263238),
+        ),
+        children: spans,
       ),
     );
   }
@@ -871,15 +997,10 @@ class _WordDetailPageState extends State<WordDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        japanese,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.6,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF263238),
-                        ),
-                      ),
+                      _buildHighlightedJapanese(japanese, [
+                        ...kanjiTexts,
+                        ...kanaTexts,
+                      ]),
                       const SizedBox(height: 4),
                       Text(
                         translation,
