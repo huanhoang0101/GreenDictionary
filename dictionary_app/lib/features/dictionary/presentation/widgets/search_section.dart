@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_strings.dart';
-import '../features/dictionary/data/dictionary_service.dart';
+import '../../data/dictionary_service.dart';
 import '../pages/search_results_page.dart';
 import '../pages/word_detail_page.dart';
 class SearchSection extends StatefulWidget {
