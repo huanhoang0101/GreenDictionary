@@ -1,1 +1,1 @@
-export '../features/data/grammar_service.dart';
+export '../features/grammar/data/grammar_service.dart';
