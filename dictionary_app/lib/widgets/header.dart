@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../localization/app_language.dart';
 import '../localization/app_strings.dart';
-import '../services/auth_service.dart';
+import '../features/auth/data/auth_service.dart';
 import '../pages/login_page.dart';
 import '../pages/register_page.dart';
 import '../pages/profile_page.dart';
