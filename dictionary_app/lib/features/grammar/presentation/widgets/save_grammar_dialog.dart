@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../vocabulary/data/vocabulary_group_service.dart';
-import '../../vocabulary/data/saved_vocabulary_service.dart';
+import '../../../vocabulary/data/vocabulary_group_service.dart';
+import '../../../vocabulary/data/saved_vocabulary_service.dart';
 
 class SaveGrammarDialog extends StatefulWidget {
   final Map<String, dynamic> grammar;
