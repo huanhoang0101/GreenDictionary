@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../localization/app_strings.dart';
 import '../features/dictionary/data/dictionary_service.dart';
 import '../pages/word_detail_page.dart';
-import '../services/dictionary_service.dart';
+import '../features/dictionary/data/dictionary_service.dart';
 
 class VocabularySection extends StatefulWidget {
   final AppStrings strings;
