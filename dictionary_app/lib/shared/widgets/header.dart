@@ -2,12 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../localization/app_language.dart';
-import '../localization/app_strings.dart';
-import '../features/auth/data/auth_service.dart';
-import '../pages/login_page.dart';
-import '../pages/register_page.dart';
-import '../pages/profile_page.dart';
+import '../../core/localization/app_language.dart';
+import '../../core/localization/app_strings.dart';
+import '../../features/authentication/data/auth_service.dart';
+import '../../features/authentication/presentation/pages/login_page.dart';
+import '../../features/authentication/presentation/pages/register_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 import 'language_selector.dart';
 
 class Header extends StatelessWidget {
