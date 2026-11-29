@@ -1,1 +1,1 @@
-export '../features/data/profile_service.dart';
+export '../features/profile/data/profile_service.dart';
