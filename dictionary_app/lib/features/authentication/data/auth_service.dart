@@ -1,7 +1,6 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config/supabase_config.dart';
+import '../../../core/config/supabase_config.dart';
 
 class AuthService {
   static SupabaseClient get _client => SupabaseConfig.client;
@@ -13,7 +12,6 @@ class AuthService {
   static Stream<AuthState> get authStateChanges =>
       _client.auth.onAuthStateChange;
 
-  // Đăng ký
   static Future<AuthResponse> signUp({
     required String email,
     required String password,
@@ -26,7 +24,6 @@ class AuthService {
     );
   }
 
-  // Đăng nhập
   static Future<AuthResponse> signIn({
     required String email,
     required String password,
@@ -37,7 +34,6 @@ class AuthService {
     );
   }
 
-  // Đăng xuất
   static Future<void> signOut() async {
     await _client.auth.signOut();
   }
