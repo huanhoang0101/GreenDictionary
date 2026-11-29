@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
-import '../localization/app_language.dart';
-import '../localization/app_strings.dart';
+import '../../core/localization/app_language.dart';
+import '../../core/localization/app_strings.dart';
 
 class FeatureSection extends StatelessWidget {
   const FeatureSection({super.key});
