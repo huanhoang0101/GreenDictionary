@@ -1,1 +1,1 @@
-export '../features/data/inferred_meaning_service.dart';
+export '../features/dictionary/data/inferred_meaning_service.dart';
