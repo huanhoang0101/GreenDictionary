@@ -1,7 +1,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config/supabase_config.dart';
+export '../features/authentication/data/auth_service.dart';
 
 class AuthService {
   static SupabaseClient get _client => SupabaseConfig.client;
