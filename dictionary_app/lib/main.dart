@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/localization/app_language.dart';
-import 'features/home/presentation/pages/app_shell.dart';
+import 'features/home/pages/app_shell.dart';
 import 'core/config/supabase_config.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
