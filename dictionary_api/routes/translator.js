@@ -1,6 +1,8 @@
 
 const express = require("express");
-const { translateText } = require("../services/translator/deepl_service");
+const {
+  translateText,
+} = require("../services/translator/deepl_service");
 
 const router = express.Router();
 
@@ -8,9 +10,11 @@ const SUPPORTED_LANGUAGES = ["JA", "EN", "VI"];
 
 router.post("/", async (req, res) => {
   const text = String(req.body?.text || "").trim();
+
   const sourceLang = String(
     req.body?.sourceLang || "AUTO"
   ).toUpperCase();
+
   const targetLang = String(
     req.body?.targetLang || ""
   ).toUpperCase();
@@ -58,7 +62,8 @@ router.post("/", async (req, res) => {
     return res.json({
       originalText: text,
       translation: result.translation,
-      sourceLang: result.detectedSourceLang || sourceLang,
+      sourceLang:
+        result.detectedSourceLang || sourceLang,
       targetLang,
       provider: "DeepL",
     });

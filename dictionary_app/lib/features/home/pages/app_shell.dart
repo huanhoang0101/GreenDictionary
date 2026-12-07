@@ -2,10 +2,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/header.dart';
-import 'home_page.dart';
+import '../../translation/pages/translation_page.dart';
 import '../../vocabulary/pages/vocabulary_groups_page.dart';
-import 'dashboard_page.dart';
 import '../../grammar/pages/grammar_page.dart';
+import 'home_page.dart';
+import 'dashboard_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -17,8 +18,6 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  // Mỗi mục có Navigator riêng để các trang con
-  // luôn được mở bên dưới Header chung.
   Widget _buildTabNavigator(Widget page) {
     return Navigator(
       onGenerateRoute: (settings) {
@@ -37,13 +36,7 @@ class _AppShellState extends State<AppShell> {
 
     _buildTabNavigator(const GrammarPage()),
 
-    _buildTabNavigator(
-      const PlaceholderPage(
-        title: 'Dịch câu',
-        description: 'Trang dịch câu sẽ được phát triển sau.',
-        icon: Icons.translate,
-      ),
-    ),
+    _buildTabNavigator(const TranslationPage()),
 
     _buildTabNavigator(
       const PlaceholderPage(
