@@ -10,7 +10,9 @@ function translateText({ text, sourceLang, targetLang }) {
     const authKey = process.env.DEEPL_AUTH_KEY;
 
     if (!authKey) {
-      return reject(new Error("DeepL API key is not configured."));
+      return reject(
+        new Error("DeepL API key is not configured.")
+      );
     }
 
     let url;
@@ -23,7 +25,9 @@ function translateText({ text, sourceLang, targetLang }) {
 
     if (
       url.protocol !== "https:" ||
-      !["api-free.deepl.com", "api.deepl.com"].includes(url.hostname) ||
+      !["api-free.deepl.com", "api.deepl.com"].includes(
+        url.hostname
+      ) ||
       url.pathname !== "/v2/translate"
     ) {
       return reject(new Error("Invalid DeepL API endpoint."));
@@ -40,7 +44,7 @@ function translateText({ text, sourceLang, targetLang }) {
 
     const body = JSON.stringify(payload);
 
-    const req = https.request(
+    const request = https.request(
       {
         hostname: url.hostname,
         port: url.port || 443,
@@ -52,28 +56,34 @@ function translateText({ text, sourceLang, targetLang }) {
           "Content-Length": Buffer.byteLength(body),
         },
       },
-      (res) => {
-        let response = "";
+      (response) => {
+        let responseBody = "";
 
-        res.on("data", (chunk) => {
-          response += chunk;
+        response.on("data", (chunk) => {
+          responseBody += chunk;
         });
 
-        res.on("end", () => {
+        response.on("end", () => {
           let data;
 
           try {
-            data = JSON.parse(response);
+            data = JSON.parse(responseBody);
           } catch {
             return reject(
-              new Error(`Invalid DeepL response (HTTP ${res.statusCode}).`)
+              new Error(
+                `Invalid DeepL response: ${response.statusCode}`
+              )
             );
           }
 
-          if (res.statusCode < 200 || res.statusCode >= 300) {
+          if (
+            response.statusCode < 200 ||
+            response.statusCode >= 300
+          ) {
             return reject(
               new Error(
-                data.message || `DeepL HTTP ${res.statusCode}.`
+                data.message ||
+                `DeepL HTTP ${response.statusCode}`
               )
             );
           }
@@ -81,7 +91,9 @@ function translateText({ text, sourceLang, targetLang }) {
           const result = data.translations?.[0];
 
           if (!result?.text) {
-            return reject(new Error("Translation result is empty."));
+            return reject(
+              new Error("Translation result is empty.")
+            );
           }
 
           resolve({
@@ -91,18 +103,22 @@ function translateText({ text, sourceLang, targetLang }) {
           });
         });
 
-        res.on("error", reject);
+        response.on("error", reject);
       }
     );
 
-    req.setTimeout(15000, () => {
-      req.destroy(new Error("DeepL request timeout."));
+    request.setTimeout(15000, () => {
+      request.destroy(
+        new Error("DeepL request timeout.")
+      );
     });
 
-    req.on("error", reject);
-    req.write(body);
-    req.end();
+    request.on("error", reject);
+    request.write(body);
+    request.end();
   });
 }
 
-module.exports = { translateText };
+module.exports = {
+  translateText,
+};

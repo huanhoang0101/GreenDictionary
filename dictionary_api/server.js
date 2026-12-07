@@ -25,6 +25,9 @@ app.use("/api/grammar", require("./routes/grammar"));
 // Translation
 app.use("/api/translate", require("./routes/translator"));
 
+// Japanese Romaji
+app.use("/api/romaji", require("./routes/romaji"));
+
 // API information
 app.get("/", require("./routes/home"));
 
