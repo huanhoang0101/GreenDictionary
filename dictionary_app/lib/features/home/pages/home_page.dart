@@ -1,13 +1,13 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_strings.dart';
 
 import '../../dictionary/widgets/search_section.dart';
-import '../../../shared/widgets/feature_section.dart';
 import '../../vocabulary/widgets/vocabulary_section.dart';
+import '../../../shared/widgets/feature_section.dart';
 import '../../../shared/widgets/footer.dart';
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -23,15 +23,23 @@ class HomePage extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 32),
-              SearchSection(key: ValueKey(language)),
 
-              const SizedBox(height: 40),
+              // Thanh tìm kiếm
+              const SearchSection(),
+
+              const SizedBox(height: 24),
+
+              // Từ vựng
               VocabularySection(strings: strings),
 
               const SizedBox(height: 40),
+
+              // Các tính năng
               const FeatureSection(),
 
               const SizedBox(height: 48),
+
+              // Footer
               Footer(strings: strings),
             ],
           ),

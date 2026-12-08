@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import '../services/grammar_service.dart';
 import '../widgets/save_grammar_dialog.dart';
+import '../../dictionary/services/lookup_history_service.dart';
 
 const Color _primaryColor = Color(0xFF35A995);
 const Color _backgroundColor = Color(0xFFF7F9FA);
@@ -11,10 +11,7 @@ const Color _darkColor = Color(0xFF263238);
 class GrammarDetailPage extends StatefulWidget {
   final dynamic id;
 
-  const GrammarDetailPage({
-    super.key,
-    required this.id,
-  });
+  const GrammarDetailPage({super.key, required this.id});
 
   @override
   State<GrammarDetailPage> createState() => _GrammarDetailPageState();
@@ -28,14 +25,23 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
   @override
   void initState() {
     super.initState();
-    _detailFuture = _service.getDetail(widget.id);
+    _detailFuture = _loadGrammarDetail();
+  }
+
+  Future<Map<String, dynamic>> _loadGrammarDetail() async {
+    final grammar = await _service.getDetail(widget.id);
+
+    try {
+      await LookupHistoryService.recordGrammar(grammar);
+    } catch (error) {
+      debugPrint('Record grammar history error: $error');
+    }
+
+    return grammar;
   }
 
   Future<void> _saveGrammar(Map<String, dynamic> grammar) async {
-    await SaveGrammarDialog.show(
-      context,
-      grammar: grammar,
-    );
+    await SaveGrammarDialog.show(context, grammar: grammar);
   }
 
   @override
@@ -53,9 +59,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: _primaryColor,
-              ),
+              child: CircularProgressIndicator(color: _primaryColor),
             );
           }
 
@@ -148,17 +152,11 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
         ),
         if (reading.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
-            reading,
-            style: const TextStyle(fontSize: 17),
-          ),
+          Text(reading, style: const TextStyle(fontSize: 17)),
         ],
         if (romaji.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            romaji,
-            style: const TextStyle(color: Colors.black54),
-          ),
+          Text(romaji, style: const TextStyle(color: Colors.black54)),
         ],
         const SizedBox(height: 24),
         _section('Ý nghĩa', meaning),
@@ -231,10 +229,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
 
   Widget _levelBadge(String level) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: _primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),

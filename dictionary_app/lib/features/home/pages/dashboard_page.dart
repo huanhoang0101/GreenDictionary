@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../authentication/services/auth_service.dart';
 import '../../profile/services/profile_service.dart';
 import '../../profile/pages/profile_page.dart';
+import '../../vocabulary/services/saved_vocabulary_service.dart';
+import '../../vocabulary/services/study_activity_service.dart';
 
 class DashboardPage extends StatefulWidget {
   final ValueChanged<int>? onNavigate;
+  final ValueChanged<int>? onNavigateFresh;
 
-  const DashboardPage({super.key, this.onNavigate});
+  const DashboardPage({super.key, this.onNavigate, this.onNavigateFresh});
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -15,28 +21,76 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   Map<String, dynamic>? _profile;
+
   bool _isLoading = true;
+  int _savedItemCount = 0;
+  int _studyStreak = 0;
+
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
-    _loadProfile();
+
+    _loadDashboard();
+
+    // Tự cập nhật Dashboard khi đăng nhập hoặc đăng xuất.
+    _authSubscription = AuthService.authStateChanges.listen((_) {
+      _loadDashboard();
+    });
   }
 
-  Future<void> _loadProfile() async {
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadDashboard() async {
+    final user = AuthService.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+
+      setState(() {
+        _profile = null;
+        _savedItemCount = 0;
+        _studyStreak = 0;
+        _isLoading = false;
+      });
+
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+      });
+    }
+
     try {
-      final profile = await ProfileService.getProfile();
+      final results = await Future.wait([
+        ProfileService.getProfile(),
+        SavedVocabularyService.getAllSavedItems(),
+        StudyActivityService.getCurrentStreak(),
+      ]);
 
       if (!mounted) return;
 
       setState(() {
-        _profile = profile;
+        _profile = results[0] as Map<String, dynamic>?;
+        _savedItemCount = (results[1] as List<Map<String, dynamic>>).length;
+        _studyStreak = results[2] as int;
         _isLoading = false;
       });
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
-      setState(() => _isLoading = false);
+      setState(() {
+        _savedItemCount = 0;
+        _studyStreak = 0;
+        _isLoading = false;
+      });
     }
   }
 
@@ -49,8 +103,11 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final user = AuthService.currentUser;
-    final name = _profile?['full_name']?.toString().trim().isNotEmpty == true
-        ? _profile!['full_name'].toString()
+
+    final profileName = _profile?['full_name']?.toString().trim();
+
+    final name = profileName != null && profileName.isNotEmpty
+        ? profileName
         : user?.email ?? 'Bạn';
 
     final avatarUrl = _profile?['avatar_url']?.toString();
@@ -95,29 +152,44 @@ class _DashboardPageState extends State<DashboardPage> {
                               children: [
                                 InkWell(
                                   onTap: () {
-                                    widget.onNavigate?.call(1);
+                                    if (AuthService.currentUser == null) {
+                                      _showComingSoon(
+                                        'Đăng nhập để quản lý từ đã lưu',
+                                      );
+                                      return;
+                                    }
+
+                                    // Mở tab từ đã lưu ở trạng thái mới.
+                                    widget.onNavigateFresh?.call(1);
                                   },
                                   borderRadius: BorderRadius.circular(16),
-                                  child: const _StatCard(
+                                  child: _StatCard(
                                     icon: Icons.bookmark_outline,
                                     title: 'Từ vựng đã lưu',
-                                    value: 'Quản lý từ vựng',
-                                    color: Color(0xFF35A995),
+                                    value: user == null
+                                        ? '—'
+                                        : '$_savedItemCount',
+                                    subtitle: user == null
+                                        ? 'Đăng nhập để xem'
+                                        : 'từ vựng',
+                                    color: const Color(0xFF35A995),
                                   ),
                                 ),
 
-                                const _StatCard(
+                                _StatCard(
                                   icon: Icons.local_fire_department_outlined,
                                   title: 'Chuỗi ngày học',
-                                  value: 'Chưa có dữ liệu',
-                                  color: Color(0xFFFFA726),
+                                  value: user == null ? '—' : '$_studyStreak',
+                                  subtitle: 'ngày liên tiếp',
+                                  color: const Color(0xFFFFA726),
                                 ),
 
-                                const _StatCard(
+                                _StatCard(
                                   icon: Icons.flag_outlined,
                                   title: 'Tiến độ JLPT',
-                                  value: 'Chưa có dữ liệu',
-                                  color: Color(0xFF5C6BC0),
+                                  value: '—',
+                                  subtitle: 'đã hoàn thành',
+                                  color: const Color(0xFF5C6BC0),
                                 ),
                               ],
                             );
@@ -259,12 +331,14 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String value;
+  final String subtitle;
   final Color color;
 
   const _StatCard({
     required this.icon,
     required this.title,
     required this.value,
+    required this.subtitle,
     required this.color,
   });
 
@@ -277,22 +351,51 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, color: color, size: 28),
-          Text(
-            title,
-            style: const TextStyle(color: Color(0xFF607D8B), fontSize: 14),
+          Row(
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF607D8B),
+                  ),
+                ),
+              ),
+            ],
           ),
+
+          const Spacer(),
+
+          // Con số chính nằm giữa và lớn hơn.
           Text(
             value,
-            style: const TextStyle(
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 36,
               fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: Color(0xFF263238),
+              color: color,
+              height: 1.1,
             ),
           ),
+
+          const SizedBox(height: 6),
+
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Color(0xFF78909C)),
+          ),
+
+          const Spacer(),
         ],
       ),
     );

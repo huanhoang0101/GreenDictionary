@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import '../../../core/localization/app_strings.dart';
 import '../services/dictionary_service.dart';
 import '../pages/search_results_page.dart';
 import '../pages/word_detail_page.dart';
+import 'lookup_history_section.dart';
+
 class SearchSection extends StatefulWidget {
   const SearchSection({super.key});
 
@@ -152,7 +155,9 @@ class _SearchSectionState extends State<SearchSection> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
+                      border: Border.all(
+                        color: Colors.grey.shade200,
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.05),
@@ -164,17 +169,20 @@ class _SearchSectionState extends State<SearchSection> {
                     child: Row(
                       children: [
                         const SizedBox(width: 12),
+
                         const Icon(
                           Icons.search_rounded,
                           color: Color(0xFF35A995),
                         ),
+
                         const SizedBox(width: 12),
 
                         Expanded(
                           child: TextField(
                             controller: _controller,
                             onChanged: _onQueryChanged,
-                            onSubmitted: (_) => _openSearchResults(),
+                            onSubmitted: (_) =>
+                                _openSearchResults(),
                             decoration: InputDecoration(
                               hintText: strings.searchHint,
                               border: InputBorder.none,
@@ -185,7 +193,8 @@ class _SearchSectionState extends State<SearchSection> {
                         ElevatedButton(
                           onPressed: _openSearchResults,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF35A995),
+                            backgroundColor:
+                                const Color(0xFF35A995),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
@@ -193,7 +202,8 @@ class _SearchSectionState extends State<SearchSection> {
                               vertical: 16,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius:
+                                  BorderRadius.circular(10),
                             ),
                           ),
                           child: Text(strings.searchButton),
@@ -209,10 +219,14 @@ class _SearchSectionState extends State<SearchSection> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(
+                          color: Colors.grey.shade200,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
+                            color: Colors.black.withValues(
+                              alpha: 0.04,
+                            ),
                             blurRadius: 12,
                           ),
                         ],
@@ -224,27 +238,8 @@ class _SearchSectionState extends State<SearchSection> {
 
               const SizedBox(height: 18),
 
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  'ありがとう',
-                  '勉強',
-                  '日本語',
-                  'こんにちは',
-                ].map((word) {
-                  return ActionChip(
-                    label: Text(word),
-                    backgroundColor: Colors.white,
-                    side: BorderSide(color: Colors.grey.shade300),
-                    onPressed: () {
-                      _controller.text = word;
-                      _onQueryChanged(word);
-                    },
-                  );
-                }).toList(),
-              ),
+              // Thay 4 từ gợi ý bằng lịch sử tra cứu gần đây
+              const LookupHistorySection(),
             ],
           ),
         ),
@@ -294,7 +289,8 @@ class _SearchSectionState extends State<SearchSection> {
             ),
           ),
           subtitle: Text(
-            '${kana.join(', ')}  •  ${meanings.take(2).join(', ')}',
+            '${kana.join(', ')}  •  '
+            '${meanings.take(2).join(', ')}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
