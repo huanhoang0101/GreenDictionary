@@ -1,5 +1,7 @@
-
 import 'package:flutter/material.dart';
+
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/lookup_history_service.dart';
@@ -11,18 +13,42 @@ class LookupHistorySection extends StatefulWidget {
   const LookupHistorySection({super.key});
 
   @override
-  State<LookupHistorySection> createState() =>
-      _LookupHistorySectionState();
+  State<LookupHistorySection> createState() => _LookupHistorySectionState();
 }
 
-class _LookupHistorySectionState
-    extends State<LookupHistorySection> {
+class _LookupHistorySectionState extends State<LookupHistorySection> {
   late Future<List<Map<String, dynamic>>> _historyFuture;
+  StreamSubscription<AuthState>? _authSubscription;
+
+  bool _isHoveringMore = false;
 
   @override
   void initState() {
     super.initState();
+
     _loadHistory();
+
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      data,
+    ) {
+      if (!mounted) return;
+
+      if (data.event == AuthChangeEvent.signedOut) {
+        setState(() {
+          _historyFuture = Future.value([]);
+        });
+      } else if (data.event == AuthChangeEvent.signedIn) {
+        setState(() {
+          _loadHistory();
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   void _loadHistory() {
@@ -32,9 +58,7 @@ class _LookupHistorySectionState
   Future<void> _openHistoryPage() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LookupHistoryPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const LookupHistoryPage()),
     );
 
     if (!mounted) return;
@@ -52,9 +76,7 @@ class _LookupHistorySectionState
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => GrammarDetailPage(
-            id: item['item_key'],
-          ),
+          builder: (_) => GrammarDetailPage(id: item['item_key']),
         ),
       );
       return;
@@ -64,9 +86,8 @@ class _LookupHistorySectionState
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => WordDetailPage(
-            word: Map<String, dynamic>.from(itemData),
-          ),
+          builder: (_) =>
+              WordDetailPage(word: Map<String, dynamic>.from(itemData)),
         ),
       );
     }
@@ -78,10 +99,7 @@ class _LookupHistorySectionState
     TextDirection textDirection,
   ) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: style,
-      ),
+      text: TextSpan(text: text, style: style),
       textDirection: textDirection,
       maxLines: 1,
     )..layout();
@@ -111,15 +129,10 @@ class _LookupHistorySectionState
 
       if (title.isEmpty) continue;
 
-      final textWidth = _measureText(
-        title,
-        chipStyle,
-        textDirection,
-      );
+      final textWidth = _measureText(title, chipStyle, textDirection);
 
       final chipWidth = textWidth + chipHorizontalPadding;
-      final totalWidth = chipWidth +
-          (widgets.isEmpty ? 0 : chipSpacing);
+      final totalWidth = chipWidth + (widgets.isEmpty ? 0 : chipSpacing);
 
       // Nếu chip tiếp theo không vừa thì dừng,
       // không xuống dòng và không làm lệch hai đầu.
@@ -140,19 +153,12 @@ class _LookupHistorySectionState
             overflow: TextOverflow.ellipsis,
           ),
           onPressed: () => _openItem(item),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 0,
-          ),
-          labelPadding: const EdgeInsets.symmetric(
-            horizontal: 4,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.compact,
           backgroundColor: Colors.white,
-          side: BorderSide(
-            color: Colors.grey.shade300,
-          ),
+          side: BorderSide(color: Colors.grey.shade300),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -197,16 +203,12 @@ class _LookupHistorySectionState
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    if (snapshot.connectionState ==
-                            ConnectionState.waiting ||
+                    if (snapshot.connectionState == ConnectionState.waiting ||
                         items.isEmpty) {
-                      return const SizedBox(
-                        height: 32,
-                      );
+                      return const SizedBox(height: 32);
                     }
 
-                    final textDirection =
-                        Directionality.of(context);
+                    final textDirection = Directionality.of(context);
 
                     final chips = _buildFittingChips(
                       items,
@@ -216,11 +218,7 @@ class _LookupHistorySectionState
 
                     return SizedBox(
                       height: 36,
-                      child: ClipRect(
-                        child: Row(
-                          children: chips,
-                        ),
-                      ),
+                      child: ClipRect(child: Row(children: chips)),
                     );
                   },
                 ),
@@ -229,15 +227,27 @@ class _LookupHistorySectionState
               const SizedBox(width: 8),
 
               // Luôn căn phải với thanh tìm kiếm
-              GestureDetector(
-                onTap: _openHistoryPage,
-                child: const Text(
-                  'Xem thêm',
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF35A995),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _openHistoryPage,
+                    mouseCursor: SystemMouseCursors.click,
+                    hoverColor: const Color(0xFFE8F7F3),
+                    borderRadius: BorderRadius.circular(6),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      child: Text(
+                        'Xem thêm',
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF35A995),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
