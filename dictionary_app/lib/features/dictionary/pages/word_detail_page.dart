@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -15,14 +14,12 @@ import '../widgets/word_detail/word_examples.dart';
 import '../widgets/word_detail/word_inferred_meanings.dart';
 import '../../../core/utils/word_detail_helper.dart';
 import '../../authentication/pages/login_page.dart';
+import '../services/lookup_history_service.dart';
 
 class WordDetailPage extends StatefulWidget {
   final Map<String, dynamic> word;
 
-  const WordDetailPage({
-    super.key,
-    required this.word,
-  });
+  const WordDetailPage({super.key, required this.word});
 
   @override
   State<WordDetailPage> createState() => _WordDetailPageState();
@@ -47,19 +44,22 @@ class _WordDetailPageState extends State<WordDetailPage> {
     if (id == null) return widget.word;
 
     try {
-      final response =
-          await _dictionaryService.getWordDetail(id.toString());
+      final response = await _dictionaryService.getWordDetail(id.toString());
 
       final rawWord = response['word'];
 
       if (rawWord is Map) {
         final detailWord = Map<String, dynamic>.from(rawWord);
 
-        detailWord['_partsOfSpeech'] =
-            response['partsOfSpeech'] ?? [];
+        detailWord['_partsOfSpeech'] = response['partsOfSpeech'] ?? [];
 
-        detailWord['_conjugation'] =
-            response['conjugation'];
+        detailWord['_conjugation'] = response['conjugation'];
+
+        try {
+          await LookupHistoryService.recordVocabulary(detailWord);
+        } catch (error) {
+          debugPrint('Record vocabulary history error: $error');
+        }
 
         return detailWord;
       }
@@ -80,9 +80,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
     if (user == null) {
       final loginResult = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(
-          builder: (_) => const LoginPage(),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginPage()),
       );
 
       if (!context.mounted || loginResult != true) return;
@@ -93,9 +91,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
     if (word['id'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Từ vựng không có ID hợp lệ.'),
-        ),
+        const SnackBar(content: Text('Từ vựng không có ID hợp lệ.')),
       );
       return;
     }
@@ -107,42 +103,29 @@ class _WordDetailPageState extends State<WordDetailPage> {
       'meanings': WordDetailHelper.getMeanings(word),
     };
 
-    final result = await SaveVocabularyDialog.show(
-      context,
-      word: saveWord,
-    );
+    final result = await SaveVocabularyDialog.show(context, word: saveWord);
 
     if (!context.mounted) return;
 
     if (result == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã cập nhật nhóm từ vựng!'),
-        ),
+        const SnackBar(content: Text('Đã cập nhật nhóm từ vựng!')),
       );
     }
   }
 
-  Widget _buildDetail(
-    Map<String, dynamic> word,
-    AppLanguage language,
-  ) {
-    final kanjiTexts =
-        WordDetailHelper.extractTexts(word['kanji']);
+  Widget _buildDetail(Map<String, dynamic> word, AppLanguage language) {
+    final kanjiTexts = WordDetailHelper.extractTexts(word['kanji']);
 
-    final kanaTexts =
-        WordDetailHelper.extractTexts(word['kana']);
+    final kanaTexts = WordDetailHelper.extractTexts(word['kana']);
 
     final displayWord = kanjiTexts.isNotEmpty
         ? kanjiTexts.first
         : kanaTexts.isNotEmpty
-            ? kanaTexts.first
-            : '';
+        ? kanaTexts.first
+        : '';
 
-    final searchTerms = [
-      ...kanjiTexts,
-      ...kanaTexts,
-    ];
+    final searchTerms = [...kanjiTexts, ...kanaTexts];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -151,10 +134,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
             : 900.0;
 
         return ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
             Center(
               child: SizedBox(
@@ -162,15 +142,9 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    WordHeader(
-                      word: displayWord,
-                      readings: kanaTexts,
-                    ),
+                    WordHeader(word: displayWord, readings: kanaTexts),
 
-                    WordSpellings(
-                      word: word,
-                      language: language,
-                    ),
+                    WordSpellings(word: word, language: language),
 
                     WordPartsOfSpeech(
                       parts: word['_partsOfSpeech'] is List
@@ -184,15 +158,10 @@ class _WordDetailPageState extends State<WordDetailPage> {
                       language: language,
                     ),
 
-                    WordMeanings(
-                      word: word,
-                      language: language,
-                    ),
+                    WordMeanings(word: word, language: language),
 
                     WordInferredMeanings(
-                      key: ValueKey(
-                        'inferred-${word['id'] ?? displayWord}',
-                      ),
+                      key: ValueKey('inferred-${word['id'] ?? displayWord}'),
                       word: word,
                       language: language,
                       service: _dictionaryService,
@@ -249,21 +218,16 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
                   await _saveWord(context, word);
                 },
-                icon: const Icon(
-                  Icons.bookmark_add_outlined,
-                ),
+                icon: const Icon(Icons.bookmark_add_outlined),
               ),
             ],
           ),
           body: FutureBuilder<Map<String, dynamic>>(
             future: _detailFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF35A995),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFF35A995)),
                 );
               }
 

@@ -7,10 +7,7 @@ import '../../../core/localization/app_strings.dart';
 import 'word_detail_page.dart';
 import '../../grammar/pages/grammar_detail_page.dart';
 
-enum SearchType {
-  vocabulary,
-  grammar,
-}
+enum SearchType { vocabulary, grammar }
 
 class SearchResultsPage extends StatefulWidget {
   final String query;
@@ -34,6 +31,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
   List<dynamic> results = [];
   bool isLoading = true;
+  String? _selectedLevel;
   String? error;
 
   int total = 0;
@@ -45,6 +43,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   @override
   void initState() {
     super.initState();
+
+    _selectedLevel = widget.level;
     search();
   }
 
@@ -60,7 +60,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       if (isGrammar) {
         final data = await _grammarService.search(
           query: widget.query,
-          level: widget.level,
+          level: _selectedLevel,
           limit: limit,
           offset: offset,
         );
@@ -126,6 +126,17 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     search(reset: false);
   }
 
+  void _changeGrammarLevel(String? level) {
+    if (_selectedLevel == level || isLoading) return;
+
+    setState(() {
+      _selectedLevel = level;
+      offset = 0;
+    });
+
+    search(reset: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AppLanguage>(
@@ -173,16 +184,10 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(
-              color: Color(0xFF35A995),
-            ),
+            const CircularProgressIndicator(color: Color(0xFF35A995)),
             const SizedBox(height: 16),
             Text(
-              getLabel(
-                'Đang tìm kiếm...',
-                '検索中...',
-                'Searching...',
-              ),
+              getLabel('Đang tìm kiếm...', '検索中...', 'Searching...'),
               style: TextStyle(color: Colors.grey.shade600),
             ),
           ],
@@ -214,9 +219,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: search,
-                child: Text(
-                  getLabel('Thử lại', '再試行', 'Try again'),
-                ),
+                child: Text(getLabel('Thử lại', '再試行', 'Try again')),
               ),
             ],
           ),
@@ -225,34 +228,42 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     }
 
     if (results.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      if (isGrammar) {
+        return Column(
           children: [
-            Icon(
-              Icons.search_off_rounded,
-              size: 56,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              getLabel(
-                'Không tìm thấy kết quả.',
-                '検索結果が見つかりませんでした。',
-                'No results found.',
-              ),
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey.shade600,
+            _buildGrammarLevelFilter(getLabel: getLabel),
+            Expanded(
+              child: Center(
+                child: Text(
+                  getLabel(
+                    'Không tìm thấy kết quả.',
+                    '検索結果が見つかりませんでした。',
+                    'No results found.',
+                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                ),
               ),
             ),
           ],
+        );
+      }
+
+      return Center(
+        child: Text(
+          getLabel(
+            'Không tìm thấy kết quả.',
+            '検索結果が見つかりませんでした。',
+            'No results found.',
+          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
         ),
       );
     }
 
     return Column(
       children: [
+        if (isGrammar) _buildGrammarLevelFilter(getLabel: getLabel),
+
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.all(20),
@@ -280,8 +291,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     final displayWord = kanji.isNotEmpty
         ? kanji.first.toString()
         : kana.isNotEmpty
-            ? kana.first.toString()
-            : '';
+        ? kana.first.toString()
+        : '';
 
     return _resultCard(
       title: displayWord,
@@ -298,10 +309,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
     return _resultCard(
       title: pattern,
-      subtitle: [
-        if (reading.isNotEmpty) reading,
-        meaning,
-      ].join('\n'),
+      subtitle: [if (reading.isNotEmpty) reading, meaning].join('\n'),
       level: level,
       onTap: () => _openDetail(grammar),
     );
@@ -341,10 +349,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           padding: const EdgeInsets.only(top: 8),
           child: Text(subtitle),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: Color(0xFF35A995),
-        ),
+        trailing: const Icon(Icons.chevron_right, color: Color(0xFF35A995)),
         onTap: onTap,
       ),
     );
@@ -352,10 +357,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
   Widget _levelBadge(String level) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: const Color(0xFF35A995).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -366,6 +368,68 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           color: Color(0xFF35A995),
           fontWeight: FontWeight.bold,
         ),
+      ),
+    );
+  }
+
+  Widget _buildGrammarLevelFilter({
+    required String Function(String, String, String) getLabel,
+  }) {
+    const levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            getLabel(
+              'Lọc theo cấp độ JLPT',
+              'JLPTレベルで絞り込む',
+              'Filter by JLPT level',
+            ),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF263238),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _buildLevelChip(
+                label: getLabel('Tất cả', 'すべて', 'All'),
+                value: null,
+              ),
+              ...levels.map(
+                (level) => _buildLevelChip(label: level, value: level),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLevelChip({required String label, required String? value}) {
+    final selected = _selectedLevel == value;
+
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => _changeGrammarLevel(value),
+      selectedColor: const Color(0xFF35A995),
+      backgroundColor: const Color(0xFFF7F9FA),
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : const Color(0xFF263238),
+        fontWeight: FontWeight.w600,
+      ),
+      side: BorderSide(
+        color: selected ? const Color(0xFF35A995) : Colors.grey.shade300,
       ),
     );
   }
@@ -388,9 +452,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
             style: const TextStyle(color: Colors.black54),
           ),
           IconButton(
-            onPressed: offset + limit < total && !isLoading
-                ? _nextPage
-                : null,
+            onPressed: offset + limit < total && !isLoading ? _nextPage : null,
             icon: const Icon(Icons.chevron_right),
           ),
         ],

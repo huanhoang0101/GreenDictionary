@@ -18,8 +18,14 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  Widget _buildTabNavigator(Widget page) {
+  final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
+    6,
+    (_) => GlobalKey<NavigatorState>(),
+  );
+
+  Widget _buildTabNavigator(int index, Widget page) {
     return Navigator(
+      key: _navigatorKeys[index],
       onGenerateRoute: (settings) {
         return MaterialPageRoute<void>(
           settings: settings,
@@ -29,32 +35,50 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  late final List<Widget> _pages = [
-    _buildTabNavigator(const HomePage()),
+  List<Widget> get _pages => [
+        _buildTabNavigator(0, const HomePage()),
+        _buildTabNavigator(1, const VocabularyGroupsPage()),
+        _buildTabNavigator(2, const GrammarPage()),
+        _buildTabNavigator(3, const TranslationPage()),
+        _buildTabNavigator(
+          4,
+          const PlaceholderPage(
+            title: 'Thi thử JLPT',
+            description: 'Trang thi thử JLPT sẽ được phát triển sau.',
+            icon: Icons.assignment_outlined,
+          ),
+        ),
+        _buildTabNavigator(
+          5,
+          DashboardPage(
+            onNavigate: _selectPage,
+            onNavigateFresh: _resetTabAndSelect,
+          ),
+        ),
+      ];
 
-    _buildTabNavigator(const VocabularyGroupsPage()),
-
-    _buildTabNavigator(const GrammarPage()),
-
-    _buildTabNavigator(const TranslationPage()),
-
-    _buildTabNavigator(
-      const PlaceholderPage(
-        title: 'Thi thử JLPT',
-        description: 'Trang thi thử JLPT sẽ được phát triển sau.',
-        icon: Icons.assignment_outlined,
-      ),
-    ),
-
-    _buildTabNavigator(
-      DashboardPage(onNavigate: _selectPage),
-    ),
-  ];
-
+  // Chọn tab.
+  // Nếu nhấn lại tab đang chọn thì reset tab đó.
   void _selectPage(int index) {
-    if (index < 0 || index >= _pages.length) return;
+    if (index < 0 || index >= _navigatorKeys.length) return;
+
+    if (index == _selectedIndex) {
+      _resetTabAndSelect(index);
+      return;
+    }
 
     setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  // Reset Navigator của tab rồi chuyển sang tab đó.
+  // Tab khác vẫn giữ nguyên trạng thái.
+  void _resetTabAndSelect(int index) {
+    if (index < 0 || index >= _navigatorKeys.length) return;
+
+    setState(() {
+      _navigatorKeys[index] = GlobalKey<NavigatorState>();
       _selectedIndex = index;
     });
   }
