@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../services/vocabulary_group_service.dart';
@@ -18,11 +21,51 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
   List<Map<String, dynamic>> groups = [];
   int savedWordCount = 0;
   bool isLoading = true;
+  StreamSubscription<AuthState>? _authSubscription;
+  int _loadRequestId = 0;
 
   @override
   void initState() {
     super.initState();
+
     loadData();
+
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      data,
+    ) {
+      final event = data.event;
+
+      if (event == AuthChangeEvent.signedIn ||
+          event == AuthChangeEvent.signedOut ||
+          event == AuthChangeEvent.tokenRefreshed) {
+        if (!mounted) return;
+
+        // Hủy kết quả tải dữ liệu cũ nếu có.
+        _loadRequestId++;
+
+        if (event == AuthChangeEvent.signedOut) {
+          setState(() {
+            groups = [];
+            savedWordCount = 0;
+            isLoading = false;
+          });
+        } else {
+          setState(() {
+            groups = [];
+            savedWordCount = 0;
+            isLoading = true;
+          });
+
+          loadData();
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   // Tải danh sách nhóm và tổng số mục đã lưu.

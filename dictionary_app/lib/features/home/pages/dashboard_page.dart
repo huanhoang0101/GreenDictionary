@@ -150,29 +150,33 @@ class _DashboardPageState extends State<DashboardPage> {
                               mainAxisSpacing: 16,
                               childAspectRatio: columns == 3 ? 1.8 : 3.2,
                               children: [
-                                InkWell(
-                                  onTap: () {
-                                    if (AuthService.currentUser == null) {
-                                      _showComingSoon(
-                                        'Đăng nhập để quản lý từ đã lưu',
-                                      );
-                                      return;
-                                    }
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () {
+                                      if (AuthService.currentUser == null) {
+                                        _showComingSoon(
+                                          'Đăng nhập để quản lý từ đã lưu',
+                                        );
+                                        return;
+                                      }
 
-                                    // Mở tab từ đã lưu ở trạng thái mới.
-                                    widget.onNavigateFresh?.call(1);
-                                  },
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: _StatCard(
-                                    icon: Icons.bookmark_outline,
-                                    title: 'Từ vựng đã lưu',
-                                    value: user == null
-                                        ? '—'
-                                        : '$_savedItemCount',
-                                    subtitle: user == null
-                                        ? 'Đăng nhập để xem'
-                                        : 'từ vựng',
-                                    color: const Color(0xFF35A995),
+                                      widget.onNavigateFresh?.call(1);
+                                    },
+                                    mouseCursor: SystemMouseCursors.click,
+                                    hoverColor: const Color(0xFFE8F7F3),
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: _StatCard(
+                                      icon: Icons.bookmark_outline,
+                                      title: 'Từ vựng đã lưu',
+                                      value: user == null
+                                          ? '—'
+                                          : '$_savedItemCount',
+                                      subtitle: user == null
+                                          ? 'Đăng nhập để xem'
+                                          : 'từ vựng',
+                                      color: const Color(0xFF35A995),
+                                    ),
                                   ),
                                 ),
 
@@ -344,7 +348,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Ink(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
