@@ -18,6 +18,137 @@ class AppStrings {
 
   String get password => _get('Mật khẩu', 'パスワード', 'Password');
 
+  // Header / Navigation
+  String get searchWords =>
+      _get('Tra cứu từ', '単語検索', 'Search Words');
+
+  String get savedWords =>
+      _get('Từ đã lưu', '保存した単語', 'Saved Words');
+
+  String get translate =>
+      _get('Dịch', '翻訳', 'Translate');
+
+  String get mockExam =>
+      _get('Thi thử', '模擬試験', 'Mock Exam');
+
+  String get account =>
+      _get('Tài khoản', 'アカウント', 'Account');
+
+  String get dashboard =>
+      _get('Bảng điều khiển', 'ダッシュボード', 'Dashboard');
+
+  String get profile =>
+      _get('Hồ sơ cá nhân', 'プロフィール', 'Profile');
+
+  String get logoutSuccess =>
+      _get('Đã đăng xuất thành công.', 'ログアウトしました。', 'Logged out successfully.');
+
+  String get logoutFailed =>
+      _get(
+        'Đăng xuất thất bại. Vui lòng thử lại.',
+        'ログアウトに失敗しました。もう一度お試しください。',
+        'Logout failed. Please try again.',
+      );
+
+  // Profile
+  String get personalProfile =>
+      _get('Hồ sơ cá nhân', 'プロフィール', 'Personal Profile');
+
+  String get accountInformation =>
+      _get('Thông tin tài khoản', 'アカウント情報', 'Account Information');
+
+  String get fullNameHint =>
+      _get('Nhập họ và tên', '氏名を入力してください', 'Enter your full name');
+
+  String get saveChanges =>
+      _get('Lưu thay đổi', '変更を保存', 'Save Changes');
+
+  String get enterFullName =>
+      _get('Vui lòng nhập họ và tên.', '氏名を入力してください。', 'Please enter your full name.');
+
+  String get profileUpdated =>
+      _get('Cập nhật hồ sơ thành công!', 'プロフィールを更新しました！', 'Profile updated successfully!');
+
+  String get profileUpdateFailed =>
+      _get('Cập nhật thất bại:', '更新に失敗しました：', 'Update failed:');
+
+  String get avatarUpdated =>
+      _get('Cập nhật ảnh đại diện thành công!', 'プロフィール画像を更新しました！', 'Profile picture updated!');
+
+  String get avatarUploadFailed =>
+      _get('Không thể tải ảnh lên:', '画像をアップロードできません：', 'Could not upload image:');
+
+  String get profileLoadFailed =>
+      _get('Không thể tải hồ sơ:', 'プロフィールを読み込めません：', 'Could not load profile:');
+
+  String get logoutFailedShort =>
+      _get('Đăng xuất thất bại.', 'ログアウトに失敗しました。', 'Logout failed.');
+
+  // Dashboard
+  String get welcomeBack =>
+      _get('Chào mừng trở lại', 'おかえりなさい', 'Welcome back');
+
+  String get helloUser =>
+      _get('Xin chào', 'こんにちは', 'Welcome');
+
+  String get learningOverview =>
+      _get('Tổng quan học tập', '学習の概要', 'Learning overview');
+
+  String get savedVocabulary =>
+      _get('Từ vựng đã lưu', '保存した単語', 'Saved vocabulary');
+
+  String get loginToView =>
+      _get('Đăng nhập để xem', 'ログインして確認', 'Log in to view');
+
+  String get vocabularyUnit =>
+      _get('từ vựng', '語', 'words');
+
+  String get studyStreak =>
+      _get('Chuỗi ngày học', '連続学習日数', 'Study streak');
+
+  String get consecutiveDays =>
+      _get('ngày liên tiếp', '日連続', 'consecutive days');
+
+  String get jlptProgress =>
+      _get('Tiến độ JLPT', 'JLPTの進捗', 'JLPT progress');
+
+  String get completed =>
+      _get('đã hoàn thành', '完了', 'completed');
+
+  String get learningTools =>
+      _get('Công cụ học tập', '学習ツール', 'Learning tools');
+
+  String get manageAccountDescription => _get(
+    'Quản lý tên, ảnh đại diện và thông tin cá nhân',
+    '名前、プロフィール画像、個人情報を管理',
+    'Manage your name, profile picture and personal information',
+  );
+
+  String get dictionaryFeature =>
+      _get('Từ điển', '辞書', 'Dictionary');
+
+  String get flashcardFeature =>
+      _get('Flashcard', '単語カード', 'Flashcards');
+
+  String get comingSoon =>
+      _get(' sẽ được phát triển sau.', 'は今後追加予定です。', ' is coming soon.');
+
+  String get loginToManageSavedWords => _get(
+    'Đăng nhập để quản lý từ đã lưu',
+    'ログインして保存した単語を管理',
+    'Log in to manage saved words',
+  );
+
+  String get jlptMockExam =>
+      _get('Thi thử JLPT', 'JLPT模擬試験', 'JLPT mock test');
+
+  String get jlptMockExamDescription => _get(
+    'Trang thi thử JLPT sẽ được phát triển sau.',
+    'JLPT模擬試験機能は今後追加予定です。',
+    'The JLPT mock test page is coming soon.',
+  );
+
+
   String get confirmPassword =>
       _get('Xác nhận mật khẩu', 'パスワードの確認', 'Confirm password');
 
@@ -183,6 +314,212 @@ class AppStrings {
     '新しいことに挑戦します。',
     'I will challenge myself with new things.',
   );
+
+    // Grammar page
+  String get grammarSearchTitle => _get(
+    'Tra cứu ngữ pháp tiếng Nhật',
+    '日本語文法を検索',
+    'Japanese Grammar Search',
+  );
+
+  String get grammarSearchDescription => _get(
+    'Tìm kiếm và học các mẫu ngữ pháp theo cấp độ JLPT N5–N1.',
+    'JLPT N5〜N1の文法項目を検索して学習できます。',
+    'Search and study grammar patterns from JLPT N5 to N1.',
+  );
+
+  String get grammarSearchHint => _get(
+    'Nhập mẫu ngữ pháp, ý nghĩa hoặc cách đọc...',
+    '文法、意味、読み方を入力してください...',
+    'Enter a grammar pattern, meaning, or reading...',
+  );
+
+  String get search => _get('Tìm kiếm', '検索', 'Search');
+  String get clear => _get('Xóa', 'クリア', 'Clear');
+
+  String get grammarSuggestionError => _get(
+    'Không thể tải gợi ý:',
+    '候補を読み込めません：',
+    'Could not load suggestions:',
+  );
+
+  String get noGrammarSuggestions => _get(
+    'Không tìm thấy gợi ý phù hợp.',
+    '該当する候補が見つかりません。',
+    'No matching suggestions found.',
+  );
+
+  String get jlptLevelFilter => _get(
+    'Lọc theo cấp độ JLPT',
+    'JLPTレベルで絞り込む',
+    'Filter by JLPT level',
+  );
+
+
+  // Grammar detail page
+  String get grammarDetailTitle => _get(
+    'Chi tiết ngữ pháp',
+    '文法の詳細',
+    'Grammar Details',
+  );
+
+  String get grammarSaveToGroup => _get(
+    'Lưu vào nhóm',
+    'グループに保存',
+    'Save to Group',
+  );
+
+  String get grammarLoadError => _get(
+    'Không thể tải dữ liệu:',
+    'データを読み込めません：',
+    'Could not load data:',
+  );
+
+  String get grammarNotFound => _get(
+    'Không tìm thấy dữ liệu ngữ pháp.',
+    '文法データが見つかりません。',
+    'Grammar data not found.',
+  );
+
+  String get grammarMeaning => _get(
+    'Ý nghĩa',
+    '意味',
+    'Meaning',
+  );
+
+  String get grammarFormation => _get(
+    'Cấu trúc',
+    '接続・形',
+    'Formation',
+  );
+
+  String get grammarExamples => _get(
+    'Ví dụ',
+    '例文',
+    'Examples',
+  );
+
+  String get grammarNotes => _get(
+    'Ghi chú',
+    '注意点',
+    'Notes',
+  );
+
+  String get grammarTags => _get(
+    'Thẻ',
+    'タグ',
+    'Tags',
+  );
+
+
+  // Save Grammar Dialog
+
+  String get manageSavedGroups => _get(
+    'Quản lý nhóm đã lưu',
+    '保存済みグループの管理',
+    'Manage Saved Groups',
+  );
+
+  String get createNewGroup => _get(
+    'Tạo nhóm mới',
+    '新しいグループを作成',
+    'Create New Group',
+  );
+
+  String get groupName => _get(
+    'Tên nhóm',
+    'グループ名',
+    'Group Name',
+  );
+
+  String get groupNameHint => _get(
+    'Ví dụ: JLPT N2',
+    '例：JLPT N2',
+    'Example: JLPT N2',
+  );
+
+  String get cancel => _get(
+    'Hủy',
+    'キャンセル',
+    'Cancel',
+  );
+
+  String get create => _get(
+    'Tạo',
+    '作成',
+    'Create',
+  );
+
+  String get close => _get(
+    'Đóng',
+    '閉じる',
+    'Close',
+  );
+
+  String get save => _get(
+    'Lưu',
+    '保存',
+    'Save',
+  );
+
+  String get removeFromGroups => _get(
+    'Gỡ khỏi nhóm',
+    'グループから削除',
+    'Remove from Groups',
+  );
+
+  String get selectGroupsToSaveGrammar => _get(
+    'Chọn nhóm muốn lưu ngữ pháp:',
+    '文法を保存するグループを選択してください：',
+    'Select groups to save this grammar:',
+  );
+
+  String get noGroupsYet => _get(
+    'Bạn chưa có nhóm nào. Hãy tạo nhóm mới.',
+    'グループがまだありません。新しいグループを作成してください。',
+    'You have no groups yet. Create a new group.',
+  );
+
+  String get groupsUpdated => _get(
+    'Đã cập nhật các nhóm thành công!',
+    'グループを更新しました！',
+    'Groups updated successfully!',
+  );
+
+  String get grammarRemovedFromGroups => _get(
+    'Đã gỡ ngữ pháp khỏi nhóm thành công!',
+    '文法をグループから削除しました！',
+    'Grammar removed from groups successfully!',
+  );
+
+  String get grammarSavedToGroups => _get(
+    'Đã lưu ngữ pháp vào nhóm thành công!',
+    '文法をグループに保存しました！',
+    'Grammar saved to groups successfully!',
+  );
+
+  String get grammarSaveError => _get(
+    'Không thể tải dữ liệu nhóm ngữ pháp',
+    '文法グループのデータを読み込めません',
+    'Could not load grammar group data',
+  );
+
+  // Vocabulary words page
+  String get review => _get('Ôn tập', '復習', 'Review');
+  String get refresh => _get('Làm mới', '更新', 'Refresh');
+  String get noSavedItems =>
+      _get('Chưa có mục nào được lưu.', '保存された項目はありません。', 'No saved items yet.');
+  String get noData => _get('Không có dữ liệu', 'データがありません', 'No data');
+  String get noMeaning => _get('Chưa có nghĩa', '意味がありません', 'No meaning available');
+  String get grammarTitle => _get('Ngữ pháp', '文法', 'Grammar');
+  String get vocabularyTitle => _get('Từ vựng', '単語', 'Vocabulary');
+  String get removeFromGroupSuccess =>
+      _get('Đã xóa mục khỏi nhóm.', 'グループから項目を削除しました。', 'Item removed from group.');
+  String get manageGroups =>
+      _get('Quản lý nhóm', 'グループを管理', 'Manage groups');
+  String get reviewTitle => _get('Ôn tập', '復習', 'Review');
+
+  String get allLevels => _get('Tất cả', 'すべて', 'All');
 
   String _get(String vi, String ja, String en) {
     switch (language) {

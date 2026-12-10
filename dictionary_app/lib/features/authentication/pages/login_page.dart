@@ -40,6 +40,8 @@ class _LoginPageState extends State<LoginPage> {
         password: _passwordController.text,
       );
 
+      await initializeAppLanguage();
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(

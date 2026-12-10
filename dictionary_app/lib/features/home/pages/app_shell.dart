@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/header.dart';
@@ -7,6 +6,8 @@ import '../../vocabulary/pages/vocabulary_groups_page.dart';
 import '../../grammar/pages/grammar_page.dart';
 import 'home_page.dart';
 import 'dashboard_page.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -36,26 +37,26 @@ class _AppShellState extends State<AppShell> {
   }
 
   List<Widget> get _pages => [
-        _buildTabNavigator(0, const HomePage()),
-        _buildTabNavigator(1, const VocabularyGroupsPage()),
-        _buildTabNavigator(2, const GrammarPage()),
-        _buildTabNavigator(3, const TranslationPage()),
-        _buildTabNavigator(
-          4,
-          const PlaceholderPage(
-            title: 'Thi thử JLPT',
-            description: 'Trang thi thử JLPT sẽ được phát triển sau.',
-            icon: Icons.assignment_outlined,
-          ),
-        ),
-        _buildTabNavigator(
-          5,
-          DashboardPage(
-            onNavigate: _selectPage,
-            onNavigateFresh: _resetTabAndSelect,
-          ),
-        ),
-      ];
+    _buildTabNavigator(0, const HomePage()),
+    _buildTabNavigator(1, const VocabularyGroupsPage()),
+    _buildTabNavigator(2, const GrammarPage()),
+    _buildTabNavigator(3, const TranslationPage()),
+    _buildTabNavigator(
+      4,
+      PlaceholderPage(
+        title: AppStrings(appLanguage.value).mockExam,
+        description: AppStrings(appLanguage.value).comingSoon,
+        icon: Icons.assignment_outlined,
+      ),
+    ),
+    _buildTabNavigator(
+      5,
+      DashboardPage(
+        onNavigate: _selectPage,
+        onNavigateFresh: _resetTabAndSelect,
+      ),
+    ),
+  ];
 
   // Chọn tab.
   // Nếu nhấn lại tab đang chọn thì reset tab đó.
@@ -85,21 +86,24 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          Header(
-            selectedIndex: _selectedIndex,
-            onMenuSelected: _selectPage,
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, _) {
+        final strings = AppStrings(language);
+        return Scaffold(
+          body: Column(
+            children: [
+              Header(
+                selectedIndex: _selectedIndex,
+                onMenuSelected: _selectPage,
+              ),
+              Expanded(
+                child: IndexedStack(index: _selectedIndex, children: _pages),
+              ),
+            ],
           ),
-          Expanded(
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: _pages,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -122,18 +126,11 @@ class PlaceholderPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 64,
-            color: const Color(0xFF35A995),
-          ),
+          Icon(icon, size: 64, color: const Color(0xFF35A995)),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(description),
