@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../vocabulary/services/vocabulary_group_service.dart';
 import '../../vocabulary/services/saved_vocabulary_service.dart';
 
@@ -44,8 +46,9 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
   Future<void> loadGroups() async {
     try {
       if (widget.grammar['id'] == null) {
-        throw Exception('Không tìm thấy ID ngữ pháp.');
+        throw Exception('Grammar ID not found.');
       }
+
       final results = await Future.wait([
         VocabularyGroupService.getGroups(),
         SavedVocabularyService.getSavedGroupIdsForItem(
@@ -72,31 +75,35 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
         isLoading = false;
       });
 
+      final strings = AppStrings(appLanguage.value);
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        SnackBar(
+          content: Text('${strings.grammarSaveError}: $error'),
+        ),
       );
     }
   }
 
-  Future<void> createNewGroup() async {
+  Future<void> createNewGroup(AppStrings strings) async {
     final controller = TextEditingController();
 
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Tạo nhóm mới'),
+        title: Text(strings.createNewGroup),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Tên nhóm',
-            hintText: 'Ví dụ: JLPT N2',
+          decoration: InputDecoration(
+            labelText: strings.groupName,
+            hintText: strings.groupNameHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
+            child: Text(strings.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -106,7 +113,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
 
               Navigator.pop(dialogContext, value);
             },
-            child: const Text('Tạo'),
+            child: Text(strings.create),
           ),
         ],
       ),
@@ -145,25 +152,26 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
 
   bool get hasChanges => hasAddedGroups || hasRemovedGroups;
 
-  String get actionLabel {
-    if (!hasChanges) return 'Đóng';
+  String actionLabel(AppStrings strings) {
+    if (!hasChanges) return strings.close;
 
     if (hasRemovedGroups && !hasAddedGroups) {
-      return 'Gỡ khỏi nhóm';
+      return strings.removeFromGroups;
     }
 
     if (hasAddedGroups && hasRemovedGroups) {
-      return 'Lưu thay đổi';
+      return strings.saveChanges;
     }
 
-    return 'Lưu';
+    return strings.save;
   }
 
   String get grammarTitle {
-    return widget.grammar['pattern']?.toString() ?? 'Ngữ pháp';
+    return widget.grammar['pattern']?.toString() ??
+        'Grammar';
   }
 
-  Future<void> saveGrammar() async {
+  Future<void> saveGrammar(AppStrings strings) async {
     if (!hasChanges) {
       Navigator.pop(context, false);
       return;
@@ -187,11 +195,11 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
       String message;
 
       if (hasAddedGroups && hasRemovedGroups) {
-        message = 'Đã cập nhật các nhóm thành công!';
+        message = strings.groupsUpdated;
       } else if (hasRemovedGroups) {
-        message = 'Đã gỡ ngữ pháp khỏi nhóm thành công!';
+        message = strings.grammarRemovedFromGroups;
       } else {
-        message = 'Đã lưu ngữ pháp vào nhóm thành công!';
+        message = strings.grammarSavedToGroups;
       }
 
       Navigator.pop(context, true);
@@ -214,107 +222,124 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Quản lý nhóm đã lưu'),
-      content: SizedBox(
-        width: 360,
-        child: isLoading
-            ? const SizedBox(
-                height: 100,
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    grammarTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'JLPT ${widget.grammar['level'] ?? ''}',
-                    style: const TextStyle(
-                      color: Color(0xFF35A995),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Chọn nhóm muốn lưu ngữ pháp:',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  if (groups.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        'Bạn chưa có nhóm nào. Hãy tạo nhóm mới.',
-                      ),
-                    )
-                  else
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: groups.map((group) {
-                            final id = group['id'].toString();
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-                            return CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(group['name'] ?? ''),
-                              value: selectedGroupIds.contains(id),
-                              activeColor: const Color(0xFF35A995),
-                              controlAffinity:
-                                  ListTileControlAffinity.leading,
-                              onChanged: isSaving
-                                  ? null
-                                  : (checked) {
-                                      setState(() {
-                                        if (checked == true) {
-                                          selectedGroupIds.add(id);
-                                        } else {
-                                          selectedGroupIds.remove(id);
-                                        }
-                                      });
-                                    },
-                            );
-                          }).toList(),
+        return AlertDialog(
+          title: Text(strings.manageSavedGroups),
+          content: SizedBox(
+            width: 360,
+            child: isLoading
+                ? const SizedBox(
+                    height: 100,
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        grammarTitle,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 8),
-                  TextButton.icon(
-                    onPressed: isSaving ? null : createNewGroup,
-                    icon: const Icon(Icons.create_new_folder_outlined),
-                    label: const Text('Tạo nhóm mới'),
+                      const SizedBox(height: 8),
+                      Text(
+                        'JLPT ${widget.grammar['level'] ?? ''}',
+                        style: const TextStyle(
+                          color: Color(0xFF35A995),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        strings.selectGroupsToSaveGrammar,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (groups.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 16,
+                          ),
+                          child: Text(strings.noGroupsYet),
+                        )
+                      else
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: groups.map((group) {
+                                final id = group['id'].toString();
+
+                                return CheckboxListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(group['name'] ?? ''),
+                                  value: selectedGroupIds.contains(id),
+                                  activeColor: const Color(0xFF35A995),
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  onChanged: isSaving
+                                      ? null
+                                      : (checked) {
+                                          setState(() {
+                                            if (checked == true) {
+                                              selectedGroupIds.add(id);
+                                            } else {
+                                              selectedGroupIds.remove(id);
+                                            }
+                                          });
+                                        },
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      TextButton.icon(
+                        onPressed: isSaving
+                            ? null
+                            : () => createNewGroup(strings),
+                        icon: const Icon(
+                          Icons.create_new_folder_outlined,
+                        ),
+                        label: Text(strings.createNewGroup),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: isSaving
-              ? null
-              : () => Navigator.pop(context, false),
-          child: const Text('Đóng'),
-        ),
-        FilledButton(
-          onPressed: isLoading || isSaving ? null : saveGrammar,
-          child: isSaving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(actionLabel),
-        ),
-      ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
+              child: Text(strings.close),
+            ),
+            FilledButton(
+              onPressed: isLoading || isSaving
+                  ? null
+                  : () => saveGrammar(strings),
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(actionLabel(strings)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -11,6 +11,7 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
   // Khởi tạo Supabase
   await SupabaseConfig.initialize();
+  await initializeAppLanguage();
 
   runApp(const JapaneseDictionaryApp());
 }

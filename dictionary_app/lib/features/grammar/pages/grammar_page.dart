@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../services/grammar_service.dart';
 import 'grammar_detail_page.dart';
 import '../../dictionary/pages/search_results_page.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 const Color primaryColor = Color(0xFF35A995);
 const Color backgroundColor = Color(0xFFF7F9FA);
@@ -22,6 +23,8 @@ class _GrammarPageState extends State<GrammarPage> {
   final GrammarService _service = GrammarService();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+
+  AppStrings get strings => AppStrings(appLanguage.value);
 
   Timer? _debounce;
 
@@ -139,69 +142,71 @@ class _GrammarPageState extends State<GrammarPage> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => GrammarDetailPage(id: grammar['id']),
-      ),
+      MaterialPageRoute(builder: (_) => GrammarDetailPage(id: grammar['id'])),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        _searchFocusNode.unfocus();
-        setState(() {
-          _showSuggestions = false;
-        });
-      },
-      child: Container(
-        color: backgroundColor,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 32,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Tra cứu ngữ pháp tiếng Nhật',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: darkColor,
-                    ),
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
+
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            _searchFocusNode.unfocus();
+            setState(() {
+              _showSuggestions = false;
+            });
+          },
+          child: Container(
+            color: backgroundColor,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.grammarSearchTitle,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: darkColor,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        strings.grammarSearchDescription,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black54,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      _buildSearchBox(strings),
+                      if (_showSuggestions) ...[
+                        const SizedBox(height: 8),
+                        _buildSuggestions(strings),
+                      ],
+                      const SizedBox(height: 24),
+                      _buildLevelSelector(strings),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Tìm kiếm và học các mẫu ngữ pháp theo cấp độ JLPT N5–N1.',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: Colors.black54,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  _buildSearchBox(),
-                  if (_showSuggestions) ...[
-                    const SizedBox(height: 8),
-                    _buildSuggestions(),
-                  ],
-                  const SizedBox(height: 24),
-                  _buildLevelSelector(),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSearchBox() {
+  Widget _buildSearchBox(AppStrings strings) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -221,8 +226,8 @@ class _GrammarPageState extends State<GrammarPage> {
               textInputAction: TextInputAction.search,
               onChanged: _onQueryChanged,
               onSubmitted: (_) => _search(),
-              decoration: const InputDecoration(
-                hintText: 'Nhập mẫu ngữ pháp, ý nghĩa hoặc cách đọc...',
+              decoration: InputDecoration(
+                hintText: strings.grammarSearchHint,
                 border: InputBorder.none,
                 isDense: true,
               ),
@@ -230,7 +235,7 @@ class _GrammarPageState extends State<GrammarPage> {
           ),
           if (_searchController.text.isNotEmpty)
             IconButton(
-              tooltip: 'Xóa',
+              tooltip: strings.clear,
               onPressed: () {
                 _searchController.clear();
                 _onQueryChanged('');
@@ -244,32 +249,25 @@ class _GrammarPageState extends State<GrammarPage> {
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 14,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text('Tìm kiếm'),
+            child: Text(strings.search),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSuggestions() {
+  Widget _buildSuggestions(AppStrings strings) {
     if (_isLoadingSuggestions) {
       return const Card(
         elevation: 0,
         child: Padding(
           padding: EdgeInsets.all(20),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: primaryColor,
-            ),
-          ),
+          child: Center(child: CircularProgressIndicator(color: primaryColor)),
         ),
       );
     }
@@ -280,7 +278,7 @@ class _GrammarPageState extends State<GrammarPage> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            'Không thể tải gợi ý: $_error',
+            '${strings.grammarSuggestionError} $_error',
             style: const TextStyle(color: Colors.redAccent),
           ),
         ),
@@ -288,13 +286,13 @@ class _GrammarPageState extends State<GrammarPage> {
     }
 
     if (_suggestions.isEmpty) {
-      return const Card(
+      return Card(
         elevation: 0,
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'Không tìm thấy gợi ý phù hợp.',
-            style: TextStyle(color: Colors.black54),
+            strings.noGrammarSuggestions,
+            style: const TextStyle(color: Colors.black54),
           ),
         ),
       );
@@ -303,9 +301,7 @@ class _GrammarPageState extends State<GrammarPage> {
     return Card(
       elevation: 2,
       color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Column(
         children: _suggestions.map((item) {
           final grammar = Map<String, dynamic>.from(item);
@@ -334,33 +330,27 @@ class _GrammarPageState extends State<GrammarPage> {
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                [
-                  if (reading.isNotEmpty) reading,
-                  meaning,
-                ].join(' · '),
+                [if (reading.isNotEmpty) reading, meaning].join(' · '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            trailing: const Icon(
-              Icons.chevron_right,
-              color: primaryColor,
-            ),
+            trailing: const Icon(Icons.chevron_right, color: primaryColor),
           );
         }).toList(),
       ),
     );
   }
 
-  Widget _buildLevelSelector() {
-    const levels = ['Tất cả', 'N5', 'N4', 'N3', 'N2', 'N1'];
+  Widget _buildLevelSelector(AppStrings strings) {
+    final levels = [strings.allLevels, 'N5', 'N4', 'N3', 'N2', 'N1'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Lọc theo cấp độ JLPT',
-          style: TextStyle(
+        Text(
+          strings.jlptLevelFilter,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: darkColor,
@@ -371,7 +361,7 @@ class _GrammarPageState extends State<GrammarPage> {
           spacing: 10,
           runSpacing: 10,
           children: levels.map((level) {
-            final value = level == 'Tất cả' ? null : level;
+            final value = level == strings.allLevels ? null : level;
             final selected = _selectedLevel == value;
 
             return ChoiceChip(
@@ -399,10 +389,7 @@ class _GrammarPageState extends State<GrammarPage> {
 
   Widget _levelBadge(String level) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),

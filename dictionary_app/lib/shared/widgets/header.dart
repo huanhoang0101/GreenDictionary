@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,12 +19,12 @@ class Header extends StatelessWidget {
     required this.onMenuSelected,
   });
 
-  static const List<String> menuTitles = [
-    'Tra cứu từ',
-    'Từ đã lưu',
-    'Ngữ pháp',
-    'Dịch',
-    'Thi thử',
+  List<String> _menuTitles(AppStrings strings) => [
+    strings.searchWords,
+    strings.savedWords,
+    strings.grammar,
+    strings.translate,
+    strings.mockExam,
   ];
 
   static const List<IconData> menuIcons = [
@@ -63,16 +62,14 @@ class Header extends StatelessWidget {
       // Sau khi đăng xuất, trở về trang tra cứu từ.
       onMenuSelected(0);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã đăng xuất thành công.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Đã đăng xuất thành công.')));
     } catch (error) {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đăng xuất thất bại. Vui lòng thử lại.'),
-        ),
+        const SnackBar(content: Text('Đăng xuất thất bại. Vui lòng thử lại.')),
       );
     }
   }
@@ -87,22 +84,20 @@ class Header extends StatelessWidget {
 
         final userName =
             user?.userMetadata?['full_name']?.toString().trim().isNotEmpty ==
-                    true
-                ? user!.userMetadata!['full_name'].toString()
-                : user?.email ?? 'Tài khoản';
+                true
+            ? user!.userMetadata!['full_name'].toString()
+            : user?.email ?? 'Tài khoản';
 
         return ValueListenableBuilder<AppLanguage>(
           valueListenable: appLanguage,
           builder: (context, language, child) {
             final strings = AppStrings(language);
+            final menuTitles = _menuTitles(strings);
 
             return Container(
               width: double.infinity,
               color: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1200),
@@ -245,6 +240,7 @@ class Header extends StatelessWidget {
                                   strings,
                                   isLoggedIn,
                                   userName,
+                                  menuTitles,
                                 );
                               },
                             ),
@@ -267,6 +263,7 @@ class Header extends StatelessWidget {
     AppStrings strings,
     bool isLoggedIn,
     String userName,
+    List<String> menuTitles,
   ) {
     showModalBottomSheet(
       context: context,
@@ -280,9 +277,7 @@ class Header extends StatelessWidget {
                 ListTile(
                   leading: Icon(
                     menuIcons[i],
-                    color: selectedIndex == i
-                        ? const Color(0xFF35A995)
-                        : null,
+                    color: selectedIndex == i ? const Color(0xFF35A995) : null,
                   ),
                   title: Text(menuTitles[i]),
                   selected: selectedIndex == i,
@@ -310,9 +305,7 @@ class Header extends StatelessWidget {
                     Navigator.pop(sheetContext);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const ProfilePage(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const ProfilePage()),
                     );
                   },
                 ),

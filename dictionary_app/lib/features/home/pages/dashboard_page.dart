@@ -8,6 +8,8 @@ import '../../profile/services/profile_service.dart';
 import '../../profile/pages/profile_page.dart';
 import '../../vocabulary/services/saved_vocabulary_service.dart';
 import '../../vocabulary/services/study_activity_service.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class DashboardPage extends StatefulWidget {
   final ValueChanged<int>? onNavigate;
@@ -94,10 +96,9 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  void _showComingSoon(String feature) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('$feature sẽ được phát triển sau.')));
+  void _showComingSoon(String feature, AppStrings strings) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$feature${strings.comingSoon}')));
   }
 
   @override
@@ -112,197 +113,221 @@ class _DashboardPageState extends State<DashboardPage> {
 
     final avatarUrl = _profile?['avatar_url']?.toString();
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FA),
-      body: SafeArea(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1100),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildHeader(name, avatarUrl),
-                        const SizedBox(height: 32),
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-                        const Text(
-                          'Tổng quan học tập',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF263238),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
+        return Scaffold(
+          backgroundColor: const Color(0xFFF7F9FA),
+          body: SafeArea(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1100),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildHeader(name, avatarUrl, strings),
+                            const SizedBox(height: 32),
 
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final columns = constraints.maxWidth >= 700 ? 3 : 1;
-
-                            return GridView.count(
-                              crossAxisCount: columns,
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 16,
-                              childAspectRatio: columns == 3 ? 1.8 : 3.2,
-                              children: [
-                                Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    onTap: () {
-                                      if (AuthService.currentUser == null) {
-                                        _showComingSoon(
-                                          'Đăng nhập để quản lý từ đã lưu',
-                                        );
-                                        return;
-                                      }
-
-                                      widget.onNavigateFresh?.call(1);
-                                    },
-                                    mouseCursor: SystemMouseCursors.click,
-                                    hoverColor: const Color(0xFFE8F7F3),
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: _StatCard(
-                                      icon: Icons.bookmark_outline,
-                                      title: 'Từ vựng đã lưu',
-                                      value: user == null
-                                          ? '—'
-                                          : '$_savedItemCount',
-                                      subtitle: user == null
-                                          ? 'Đăng nhập để xem'
-                                          : 'từ vựng',
-                                      color: const Color(0xFF35A995),
-                                    ),
-                                  ),
-                                ),
-
-                                _StatCard(
-                                  icon: Icons.local_fire_department_outlined,
-                                  title: 'Chuỗi ngày học',
-                                  value: user == null ? '—' : '$_studyStreak',
-                                  subtitle: 'ngày liên tiếp',
-                                  color: const Color(0xFFFFA726),
-                                ),
-
-                                _StatCard(
-                                  icon: Icons.flag_outlined,
-                                  title: 'Tiến độ JLPT',
-                                  value: '—',
-                                  subtitle: 'đã hoàn thành',
-                                  color: const Color(0xFF5C6BC0),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 36),
-
-                        const Text(
-                          'Công cụ học tập',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF263238),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final columns = constraints.maxWidth >= 700 ? 4 : 2;
-
-                            return GridView.count(
-                              crossAxisCount: columns,
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 16,
-                              childAspectRatio: 1.2,
-                              children: [
-                                _FeatureCard(
-                                  icon: Icons.menu_book_rounded,
-                                  title: 'Từ điển',
-                                  onTap: () => _showComingSoon('Từ điển'),
-                                ),
-                                _FeatureCard(
-                                  icon: Icons.translate_rounded,
-                                  title: 'Kanji',
-                                  onTap: () => _showComingSoon('Kanji'),
-                                ),
-                                _FeatureCard(
-                                  icon: Icons.edit_note_rounded,
-                                  title: 'Ngữ pháp',
-                                  onTap: () => widget.onNavigate?.call(2),
-                                ),
-                                _FeatureCard(
-                                  icon: Icons.style_outlined,
-                                  title: 'Flashcard',
-                                  onTap: () => _showComingSoon('Flashcard'),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 36),
-
-                        Card(
-                          elevation: 0,
-                          color: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.all(16),
-                            leading: const CircleAvatar(
-                              backgroundColor: Color(0xFFE0F2EF),
-                              child: Icon(
-                                Icons.person_outline,
-                                color: Color(0xFF35A995),
+                            const Text(
+                              'Tổng quan học tập',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF263238),
                               ),
                             ),
-                            title: const Text(
-                              'Thông tin tài khoản',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                            const SizedBox(height: 16),
+
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final columns = constraints.maxWidth >= 700
+                                    ? 3
+                                    : 1;
+
+                                return GridView.count(
+                                  crossAxisCount: columns,
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                  childAspectRatio: columns == 3 ? 1.8 : 3.2,
+                                  children: [
+                                    Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        onTap: () {
+                                          if (AuthService.currentUser == null) {
+                                            _showComingSoon(
+                                              strings.loginToManageSavedWords,
+                                              strings,
+                                            );
+                                            return;
+                                          }
+
+                                          widget.onNavigateFresh?.call(1);
+                                        },
+                                        mouseCursor: SystemMouseCursors.click,
+                                        hoverColor: const Color(0xFFE8F7F3),
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: _StatCard(
+                                          icon: Icons.bookmark_outline,
+                                          title: 'Từ vựng đã lưu',
+                                          value: user == null
+                                              ? '—'
+                                              : '$_savedItemCount',
+                                          subtitle: user == null
+                                              ? 'Đăng nhập để xem'
+                                              : 'từ vựng',
+                                          color: const Color(0xFF35A995),
+                                        ),
+                                      ),
+                                    ),
+
+                                    _StatCard(
+                                      icon:
+                                          Icons.local_fire_department_outlined,
+                                      title: 'Chuỗi ngày học',
+                                      value: user == null
+                                          ? '—'
+                                          : '$_studyStreak',
+                                      subtitle: 'ngày liên tiếp',
+                                      color: const Color(0xFFFFA726),
+                                    ),
+
+                                    _StatCard(
+                                      icon: Icons.flag_outlined,
+                                      title: 'Tiến độ JLPT',
+                                      value: '—',
+                                      subtitle: 'đã hoàn thành',
+                                      color: const Color(0xFF5C6BC0),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
-                            subtitle: const Text(
-                              'Quản lý tên, ảnh đại diện và thông tin cá nhân',
+
+                            const SizedBox(height: 36),
+
+                            const Text(
+                              'Công cụ học tập',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF263238),
+                              ),
                             ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ProfilePage(),
+                            const SizedBox(height: 16),
+
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final columns = constraints.maxWidth >= 700
+                                    ? 4
+                                    : 2;
+
+                                return GridView.count(
+                                  crossAxisCount: columns,
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                  childAspectRatio: 1.2,
+                                  children: [
+                                    _FeatureCard(
+                                      icon: Icons.menu_book_rounded,
+                                      title: 'Từ điển',
+                                      onTap: () => _showComingSoon(
+                                        strings.dictionary,
+                                        strings,
+                                      ),
+                                    ),
+                                    _FeatureCard(
+                                      icon: Icons.translate_rounded,
+                                      title: 'Kanji',
+                                      onTap: () => _showComingSoon(
+                                        strings.kanji,
+                                        strings,
+                                      ),
+                                    ),
+                                    _FeatureCard(
+                                      icon: Icons.edit_note_rounded,
+                                      title: 'Ngữ pháp',
+                                      onTap: () => widget.onNavigate?.call(2),
+                                    ),
+                                    _FeatureCard(
+                                      icon: Icons.style_outlined,
+                                      title: 'Flashcard',
+                                      onTap: () => _showComingSoon(
+                                        strings.flashcardFeature,
+                                        strings,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+
+                            const SizedBox(height: 36),
+
+                            Card(
+                              elevation: 0,
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.all(16),
+                                leading: const CircleAvatar(
+                                  backgroundColor: Color(0xFFE0F2EF),
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    color: Color(0xFF35A995),
+                                  ),
                                 ),
-                              );
-                            },
-                          ),
+                                title: const Text(
+                                  'Thông tin tài khoản',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: const Text(
+                                  'Quản lý tên, ảnh đại diện và thông tin cá nhân',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const ProfilePage(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildHeader(String name, String? avatarUrl) {
+  Widget _buildHeader(String name, String? avatarUrl, AppStrings strings) {
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Dashboard',
-                style: TextStyle(
+              Text(
+                strings.dashboard,
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF263238),
@@ -310,7 +335,7 @@ class _DashboardPageState extends State<DashboardPage> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Chào mừng trở lại, $name!',
+                '${strings.helloUser} $name!',
                 style: const TextStyle(fontSize: 15, color: Color(0xFF607D8B)),
               ),
             ],
@@ -348,58 +373,51 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Ink(
+    return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF607D8B),
+                    color: Color(0xFF263238),
                   ),
                 ),
-              ),
-            ],
-          ),
-
-          const Spacer(),
-
-          // Con số chính nằm giữa và lớn hơn.
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.bold,
-              color: color,
-              height: 1.1,
+                const SizedBox(height: 6),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF263238),
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+              ],
             ),
           ),
-
-          const SizedBox(height: 6),
-
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF78909C)),
-          ),
-
-          const Spacer(),
         ],
       ),
     );
