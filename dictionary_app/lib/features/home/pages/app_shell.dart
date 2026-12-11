@@ -89,7 +89,6 @@ class _AppShellState extends State<AppShell> {
     return ValueListenableBuilder<AppLanguage>(
       valueListenable: appLanguage,
       builder: (context, language, _) {
-        final strings = AppStrings(language);
         return Scaffold(
           body: Column(
             children: [

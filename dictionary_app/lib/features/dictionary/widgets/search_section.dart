@@ -114,140 +114,133 @@ class _SearchSectionState extends State<SearchSection> {
     );
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
-    final strings = AppStrings(appLanguage.value);
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 850),
-          child: Column(
-            children: [
-              Text(
-                strings.heroTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF263238),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              Text(
-                strings.heroSubtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              Column(
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 850),
+              child: Column(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.grey.shade200,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 18,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 12),
-
-                        const Icon(
-                          Icons.search_rounded,
-                          color: Color(0xFF35A995),
-                        ),
-
-                        const SizedBox(width: 12),
-
-                        Expanded(
-                          child: TextField(
-                            controller: _controller,
-                            onChanged: _onQueryChanged,
-                            onSubmitted: (_) =>
-                                _openSearchResults(),
-                            decoration: InputDecoration(
-                              hintText: strings.searchHint,
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-
-                        ElevatedButton(
-                          onPressed: _openSearchResults,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                const Color(0xFF35A995),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 16,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: Text(strings.searchButton),
-                        ),
-                      ],
+                  Text(
+                    strings.heroTitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF263238),
                     ),
                   ),
-
-                  if (showSuggestions)
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(top: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.grey.shade200,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.04,
-                            ),
-                            blurRadius: 12,
-                          ),
-                        ],
-                      ),
-                      child: _buildSuggestions(),
+                  const SizedBox(height: 12),
+                  Text(
+                    strings.heroSubtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey.shade600,
                     ),
+                  ),
+                  const SizedBox(height: 28),
+                  Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.grey.shade200,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 18,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            const Icon(
+                              Icons.search_rounded,
+                              color: Color(0xFF35A995),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: TextField(
+                                controller: _controller,
+                                onChanged: _onQueryChanged,
+                                onSubmitted: (_) =>
+                                    _openSearchResults(),
+                                decoration: InputDecoration(
+                                  hintText: strings.searchHint,
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                            ElevatedButton(
+                              onPressed: _openSearchResults,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFF35A995),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: Text(strings.searchButton),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (showSuggestions)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(top: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.grey.shade200,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(
+                                  alpha: 0.04,
+                                ),
+                                blurRadius: 12,
+                              ),
+                            ],
+                          ),
+                          child: _buildSuggestions(strings),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  const LookupHistorySection(),
                 ],
               ),
-
-              const SizedBox(height: 18),
-
-              // Thay 4 từ gợi ý bằng lịch sử tra cứu gần đây
-              const LookupHistorySection(),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSuggestions() {
+  Widget _buildSuggestions(AppStrings strings) {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.all(20),
@@ -260,9 +253,9 @@ class _SearchSectionState extends State<SearchSection> {
     }
 
     if (suggestions.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('Không tìm thấy gợi ý.'),
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(strings.noSuggestions),
       );
     }
 

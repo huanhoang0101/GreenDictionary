@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language.dart';
@@ -14,11 +13,7 @@ class VocabularyWordsPage extends StatefulWidget {
   final String? groupId;
   final String title;
 
-  const VocabularyWordsPage({
-    super.key,
-    this.groupId,
-    required this.title,
-  });
+  const VocabularyWordsPage({super.key, this.groupId, required this.title});
 
   @override
   State<VocabularyWordsPage> createState() => _VocabularyWordsPageState();
@@ -42,9 +37,7 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
     try {
       final result = widget.groupId == null
           ? await SavedVocabularyService.getAllSavedItems()
-          : await SavedVocabularyService.getItemsInGroup(
-              widget.groupId!,
-            );
+          : await SavedVocabularyService.getItemsInGroup(widget.groupId!);
 
       if (!mounted) return;
 
@@ -59,9 +52,8 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
         isLoading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -71,14 +63,10 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
   ) {
     final wordKey = savedItem['word_key']?.toString() ?? '';
 
-    return itemData['type'] == 'grammar' ||
-        wordKey.startsWith('openjlpt:');
+    return itemData['type'] == 'grammar' || wordKey.startsWith('openjlpt:');
   }
 
-  String getJapaneseWord(
-    Map<String, dynamic> word,
-    AppStrings strings,
-  ) {
+  String getJapaneseWord(Map<String, dynamic> word, AppStrings strings) {
     final kanji = List<String>.from(word['kanji'] ?? []);
     final kana = List<String>.from(word['kana'] ?? []);
 
@@ -93,10 +81,7 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
     return kana.join('、');
   }
 
-  String getMeanings(
-    Map<String, dynamic> word,
-    AppStrings strings,
-  ) {
+  String getMeanings(Map<String, dynamic> word, AppStrings strings) {
     final meanings = List<String>.from(word['meanings'] ?? []);
 
     if (meanings.isEmpty) return strings.noMeaning;
@@ -104,10 +89,7 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
     return meanings.join(', ');
   }
 
-  String getGrammarMeaning(
-    Map<String, dynamic> grammar,
-    AppStrings strings,
-  ) {
+  String getGrammarMeaning(Map<String, dynamic> grammar, AppStrings strings) {
     final meaning = grammar['meaning'];
 
     if (meaning == null || meaning.toString().isEmpty) {
@@ -117,17 +99,11 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
     return meaning.toString();
   }
 
-  String getGrammarTitle(
-    Map<String, dynamic> grammar,
-    AppStrings strings,
-  ) {
+  String getGrammarTitle(Map<String, dynamic> grammar, AppStrings strings) {
     return grammar['pattern']?.toString() ?? strings.grammarTitle;
   }
 
-  Future<void> removeWord(
-    String savedWordId,
-    AppStrings strings,
-  ) async {
+  Future<void> removeWord(String savedWordId, AppStrings strings) async {
     if (widget.groupId == null) return;
 
     try {
@@ -139,20 +115,17 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
       if (!mounted) return;
 
       setState(() {
-        words.removeWhere(
-          (word) => word['id'].toString() == savedWordId,
-        );
+        words.removeWhere((word) => word['id'].toString() == savedWordId);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.removeFromGroupSuccess)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(strings.removeFromGroupSuccess)));
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -161,14 +134,8 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
     required bool grammar,
   }) async {
     final result = grammar
-        ? await SaveGrammarDialog.show(
-            context,
-            grammar: itemData,
-          )
-        : await SaveVocabularyDialog.show(
-            context,
-            word: itemData,
-          );
+        ? await SaveGrammarDialog.show(context, grammar: itemData)
+        : await SaveVocabularyDialog.show(context, word: itemData);
 
     if (!mounted) return;
 
@@ -198,7 +165,8 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
       MaterialPageRoute(
         builder: (context) => FlashcardPage(
           savedItems: words,
-          title: '${strings.reviewTitle} - ${widget.title}',
+          title:
+              '${strings.reviewTitle} - ${widget.groupId == null ? strings.allSavedItems : widget.title}',
         ),
       ),
     );
@@ -215,13 +183,13 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(widget.title),
+            title: Text(
+              widget.groupId == null ? strings.allSavedItems : widget.title,
+            ),
             actions: [
               IconButton(
                 tooltip: strings.review,
-                onPressed: words.isEmpty
-                    ? null
-                    : () => startReview(strings),
+                onPressed: words.isEmpty ? null : () => startReview(strings),
                 icon: const Icon(Icons.style),
               ),
               IconButton(
@@ -234,153 +202,138 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
           body: isLoading
               ? const Center(child: CircularProgressIndicator())
               : words.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.menu_book_outlined,
-                            size: 56,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(strings.noSavedItems),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.menu_book_outlined,
+                        size: 56,
+                        color: Colors.grey,
                       ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: loadWords,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: words.length,
-                        itemBuilder: (context, index) {
-                          final savedItem = words[index];
+                      const SizedBox(height: 12),
+                      Text(strings.noSavedItems),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: loadWords,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: words.length,
+                    itemBuilder: (context, index) {
+                      final savedItem = words[index];
 
-                          final itemData =
-                              Map<String, dynamic>.from(
-                            savedItem['word_data'] ?? {},
-                          );
+                      final itemData = Map<String, dynamic>.from(
+                        savedItem['word_data'] ?? {},
+                      );
 
-                          final grammar = isGrammar(
-                            savedItem,
-                            itemData,
-                          );
+                      final grammar = isGrammar(savedItem, itemData);
 
-                          final title = grammar
-                              ? getGrammarTitle(itemData, strings)
-                              : getJapaneseWord(itemData, strings);
+                      final title = grammar
+                          ? getGrammarTitle(itemData, strings)
+                          : getJapaneseWord(itemData, strings);
 
-                          final subtitle = grammar
-                              ? getGrammarMeaning(itemData, strings)
-                              : getMeanings(itemData, strings);
+                      final subtitle = grammar
+                          ? getGrammarMeaning(itemData, strings)
+                          : getMeanings(itemData, strings);
 
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(16),
-                              onTap: () {
-                                openDetail(
-                                  itemData: itemData,
-                                  grammar: grammar,
-                                );
-                              },
-                              leading: CircleAvatar(
-                                backgroundColor: grammar
-                                    ? const Color(0xFFE8EAF6)
-                                    : const Color(0xFFE0F2EE),
-                                child: Icon(
-                                  grammar
-                                      ? Icons.translate
-                                      : Icons.menu_book,
-                                  color: grammar
-                                      ? const Color(0xFF5965A8)
-                                      : primaryColor,
-                                ),
-                              ),
-                              title: Text(
-                                title,
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                  color: primaryColor,
-                                ),
-                              ),
-                              subtitle: Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    if (grammar) ...[
-                                      Text(
-                                        'JLPT ${itemData['level'] ?? ''}',
-                                        style: const TextStyle(
-                                          color: Color(0xFF5965A8),
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                    ] else if (getReading(itemData)
-                                        .isNotEmpty) ...[
-                                      Text(getReading(itemData)),
-                                      const SizedBox(height: 4),
-                                    ],
-                                    Text(
-                                      subtitle,
-                                      style: const TextStyle(
-                                        color: Colors.black87,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      padding:
-                                          const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: grammar
-                                            ? const Color(0xFFE8EAF6)
-                                            : const Color(0xFFE0F2EE),
-                                        borderRadius:
-                                            BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        grammar
-                                            ? strings.grammarTitle
-                                            : strings.vocabularyTitle,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: grammar
-                                              ? const Color(0xFF5965A8)
-                                              : primaryColor,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              trailing: IconButton(
-                                tooltip: strings.manageGroups,
-                                icon: const Icon(
-                                  Icons.bookmark,
-                                  color: primaryColor,
-                                ),
-                                onPressed: () {
-                                  manageItemGroups(
-                                    itemData: itemData,
-                                    grammar: grammar,
-                                  );
-                                },
-                              ),
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(16),
+                          onTap: () {
+                            openDetail(itemData: itemData, grammar: grammar);
+                          },
+                          leading: CircleAvatar(
+                            backgroundColor: grammar
+                                ? const Color(0xFFE8EAF6)
+                                : const Color(0xFFE0F2EE),
+                            child: Icon(
+                              grammar ? Icons.translate : Icons.menu_book,
+                              color: grammar
+                                  ? const Color(0xFF5965A8)
+                                  : primaryColor,
                             ),
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                          title: Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColor,
+                            ),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (grammar) ...[
+                                  Text(
+                                    'JLPT ${itemData['level'] ?? ''}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF5965A8),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                ] else if (getReading(itemData).isNotEmpty) ...[
+                                  Text(getReading(itemData)),
+                                  const SizedBox(height: 4),
+                                ],
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(color: Colors.black87),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: grammar
+                                        ? const Color(0xFFE8EAF6)
+                                        : const Color(0xFFE0F2EE),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    grammar
+                                        ? strings.grammarTitle
+                                        : strings.vocabularyTitle,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: grammar
+                                          ? const Color(0xFF5965A8)
+                                          : primaryColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          trailing: IconButton(
+                            tooltip: strings.manageGroups,
+                            icon: const Icon(
+                              Icons.bookmark,
+                              color: primaryColor,
+                            ),
+                            onPressed: () {
+                              manageItemGroups(
+                                itemData: itemData,
+                                grammar: grammar,
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
         );
       },
     );
