@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../services/translation_service.dart';
 import '../widgets/translation_text_panel.dart';
 import '../widgets/translation_language_selector.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class TranslationPage extends StatefulWidget {
   const TranslationPage({super.key});
@@ -15,6 +17,7 @@ class TranslationPage extends StatefulWidget {
 class _TranslationPageState extends State<TranslationPage> {
   // Bộ điều khiển nội dung nhập.
   final TextEditingController _originalController = TextEditingController();
+  AppStrings get strings => AppStrings(appLanguage.value);
 
   // Ngôn ngữ.
   String _sourceLang = 'AUTO';
@@ -40,15 +43,15 @@ class _TranslationPageState extends State<TranslationPage> {
   String _languageName(String? code) {
     switch ((code ?? '').trim().toUpperCase()) {
       case 'AUTO':
-        return 'Tự động nhận diện';
+        return strings.autoDetect;
       case 'JA':
         return '日本語';
       case 'EN':
-        return 'English';
+        return strings.english;
       case 'VI':
-        return 'Tiếng Việt';
+        return strings.vietnamese;
       default:
-        return _hasText(code) ? code!.trim() : 'Không xác định';
+        return _hasText(code) ? code!.trim() : strings.unknownLanguage;
     }
   }
 
@@ -101,14 +104,14 @@ class _TranslationPageState extends State<TranslationPage> {
     if (!_hasText(inputText)) {
       setState(() {
         _clearTranslation();
-        _error = 'Vui lòng nhập nội dung cần dịch.';
+        _error = strings.enterTextError;
       });
       return;
     }
 
     if (source == target) {
       setState(() {
-        _error = 'Ngôn ngữ nguồn và đích không được giống nhau.';
+        _error = strings.sameLanguageError;
       });
       return;
     }
@@ -135,7 +138,7 @@ class _TranslationPageState extends State<TranslationPage> {
       final translatedText = result['translation']?.toString() ?? '';
 
       if (!_hasText(translatedText)) {
-        throw Exception('Không nhận được kết quả dịch.');
+        throw Exception(strings.translationResultError);
       }
 
       if (!mounted) return;
@@ -268,9 +271,9 @@ class _TranslationPageState extends State<TranslationPage> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đã sao chép văn bản.'),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text(strings.copiedText),
+        duration: const Duration(seconds: 1),
       ),
     );
   }
@@ -301,7 +304,7 @@ class _TranslationPageState extends State<TranslationPage> {
         : _languageName(_sourceLang);
 
     return TranslationTextPanel(
-      title: 'Văn bản gốc',
+      title: strings.originalText,
       languageSelector: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -310,7 +313,7 @@ class _TranslationPageState extends State<TranslationPage> {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                'Đã nhận diện: $actualLanguage',
+                '${strings.detectedLanguage} $actualLanguage',
                 style: const TextStyle(color: Color(0xFF35A995), fontSize: 12),
               ),
             ),
@@ -325,8 +328,8 @@ class _TranslationPageState extends State<TranslationPage> {
             minLines: 1,
             maxLines: null,
             keyboardType: TextInputType.multiline,
-            decoration: const InputDecoration(
-              hintText: 'Nhập văn bản cần dịch...',
+            decoration: InputDecoration(
+              hintText: strings.enterTextToTranslate,
               border: InputBorder.none,
             ),
           ),
@@ -345,7 +348,7 @@ class _TranslationPageState extends State<TranslationPage> {
         child: ElevatedButton.icon(
           onPressed: _isLoading ? null : () => _translate(),
           icon: const Icon(Icons.translate_rounded),
-          label: const Text('Dịch văn bản'),
+          label: Text(strings.translateText),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF79C6B6),
             foregroundColor: const Color(0xFF263B3A),
@@ -364,7 +367,7 @@ class _TranslationPageState extends State<TranslationPage> {
 
   Widget _buildTranslationPanel() {
     return TranslationTextPanel(
-      title: 'Bản dịch',
+      title: strings.translatedText,
       languageSelector: _buildLanguageSelector(
         value: _targetLang,
         isSource: false,
@@ -373,18 +376,19 @@ class _TranslationPageState extends State<TranslationPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!_hasText(_translation))
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text(
-                'Bản dịch sẽ xuất hiện ở đây...',
-                style: TextStyle(color: Colors.grey),
+            if (!_hasText(_translation))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  strings.translationPlaceholder,
+                  style: const TextStyle(color: Colors.grey),
+                ),
+              )
+            else
+              SelectableText(
+                _translation,
+                style: const TextStyle(fontSize: 16, height: 1.7),
               ),
-            )
-          else
-            SelectableText(
-              _translation,
-              style: const TextStyle(fontSize: 16, height: 1.7),
-            ),
 
           if (_hasText(_translatedRomaji)) ...[
             const Divider(height: 24),
@@ -413,21 +417,20 @@ class _TranslationPageState extends State<TranslationPage> {
         final contentWidth = constraints.maxWidth < 760
             ? 760.0
             : constraints.maxWidth;
-
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Dịch văn bản',
+              Text(
+                strings.translationPageTitle,
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 6),
 
-              const Text(
-                'Dịch nhanh giữa tiếng Nhật, tiếng Anh và tiếng Việt.',
+              Text(
+                strings.translationPageDescription,
                 style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
 
@@ -445,7 +448,7 @@ class _TranslationPageState extends State<TranslationPage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Tooltip(
-                        message: 'Đổi ngôn ngữ',
+                        message: strings.changeLanguage,
                         child: Material(
                           color: const Color(0xFF79C6B6),
                           shape: const CircleBorder(),
@@ -494,7 +497,7 @@ class _TranslationPageState extends State<TranslationPage> {
               if (_isLoading)
                 SizedBox(
                   width: contentWidth,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -505,7 +508,7 @@ class _TranslationPageState extends State<TranslationPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 10),
-                        Text('Đang dịch văn bản...'),
+                        Text(strings.translating),
                       ],
                     ),
                   ),

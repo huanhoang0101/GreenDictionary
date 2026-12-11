@@ -81,31 +81,43 @@ class _SaveVocabularyDialogState
 
     final name = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Tạo nhóm mới'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Tên nhóm',
-            hintText: 'Ví dụ: JLPT N2',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final value = controller.text.trim();
-              if (value.isEmpty) return;
-              Navigator.pop(dialogContext, value);
-            },
-            child: const Text('Tạo'),
-          ),
-        ],
-      ),
+      builder: (dialogContext) {
+        return ValueListenableBuilder<AppLanguage>(
+          valueListenable: appLanguage,
+          builder: (context, language, child) {
+            final strings = AppStrings(language);
+
+            return AlertDialog(
+              title: Text(strings.createNewGroup),
+              content: TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: strings.groupName,
+                  hintText: strings.groupNameHint,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext),
+                  child: Text(strings.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final value = controller.text.trim();
+
+                    if (value.isEmpty) return;
+
+                    Navigator.pop(dialogContext, value);
+                  },
+                  child: Text(strings.create),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
 
     controller.dispose();
@@ -141,18 +153,18 @@ class _SaveVocabularyDialogState
 
   bool get hasChanges => hasAddedGroups || hasRemovedGroups;
 
-  String get actionLabel {
-    if (!hasChanges) return 'Đóng';
+  String actionLabel(AppStrings strings) {
+    if (!hasChanges) return strings.close;
 
     if (hasRemovedGroups && !hasAddedGroups) {
-      return 'Gỡ khỏi nhóm';
+      return strings.removeFromGroups;
     }
 
     if (hasAddedGroups && hasRemovedGroups) {
-      return 'Lưu thay đổi';
+      return strings.saveChanges;
     }
 
-    return 'Lưu';
+    return strings.save;
   }
 
   Future<void> saveWord() async {
@@ -175,14 +187,16 @@ class _SaveVocabularyDialogState
 
       if (!mounted) return;
 
+      final strings = AppStrings(appLanguage.value);
+
       String message;
 
       if (hasAddedGroups && hasRemovedGroups) {
-        message = 'Đã cập nhật các nhóm thành công!';
+        message = strings.vocabularyGroupsUpdated;
       } else if (hasRemovedGroups) {
-        message = 'Đã gỡ từ khỏi nhóm thành công!';
+        message = strings.vocabularyRemovedFromGroups;
       } else {
-        message = 'Đã lưu từ vào nhóm thành công!';
+        message = strings.vocabularySavedToGroups;
       }
 
       Navigator.pop(context, true);
@@ -203,121 +217,128 @@ class _SaveVocabularyDialogState
     }
   }
 
-  String get wordTitle {
+  String wordTitle(AppStrings strings) {
     final kanji = List<String>.from(widget.word['kanji'] ?? []);
     final kana = List<String>.from(widget.word['kana'] ?? []);
 
     if (kanji.isNotEmpty) return kanji.first;
     if (kana.isNotEmpty) return kana.first;
 
-    return 'Từ vựng';
+    return strings.vocabularyTitle;
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Quản lý nhóm từ vựng'),
-      content: SizedBox(
-        width: 360,
-        child: isLoading
-            ? const SizedBox(
-                height: 100,
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    wordTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Chọn nhóm muốn lưu từ:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-                  if (groups.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        'Bạn chưa có nhóm nào. Hãy tạo nhóm mới.',
-                      ),
-                    )
-                  else
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: groups.map((group) {
-                            final id = group['id'].toString();
-
-                            return CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(group['name'] ?? ''),
-                              value: selectedGroupIds.contains(id),
-                              activeColor:
-                                  const Color(0xFF35A995),
-                              controlAffinity:
-                                  ListTileControlAffinity.leading,
-                              onChanged: isSaving
-                                  ? null
-                                  : (checked) {
-                                      setState(() {
-                                        if (checked == true) {
-                                          selectedGroupIds.add(id);
-                                        } else {
-                                          selectedGroupIds.remove(id);
-                                        }
-                                      });
-                                    },
-                            );
-                          }).toList(),
+        return AlertDialog(
+          title: Text(strings.manageVocabularyGroups),
+          content: SizedBox(
+            width: 360,
+            child: isLoading
+                ? const SizedBox(
+                    height: 100,
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        wordTitle(strings),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      Text(
+                        strings.selectGroupsToSaveVocabulary,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (groups.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 16,
+                          ),
+                          child: Text(strings.noGroupsYet),
+                        )
+                      else
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: groups.map((group) {
+                                final id =
+                                    group['id'].toString();
 
-                  const SizedBox(height: 8),
-
-                  TextButton.icon(
-                    onPressed: isSaving ? null : createNewGroup,
-                    icon: const Icon(
-                      Icons.create_new_folder_outlined,
-                    ),
-                    label: const Text('Tạo nhóm mới'),
+                                return CheckboxListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(group['name'] ?? ''),
+                                  value: selectedGroupIds.contains(id),
+                                  activeColor:
+                                      const Color(0xFF35A995),
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  onChanged: isSaving
+                                      ? null
+                                      : (checked) {
+                                          setState(() {
+                                            if (checked == true) {
+                                              selectedGroupIds.add(id);
+                                            } else {
+                                              selectedGroupIds.remove(id);
+                                            }
+                                          });
+                                        },
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      TextButton.icon(
+                        onPressed:
+                            isSaving ? null : createNewGroup,
+                        icon: const Icon(
+                          Icons.create_new_folder_outlined,
+                        ),
+                        label: Text(strings.createNewGroup),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: isSaving
-              ? null
-              : () => Navigator.pop(context, false),
-          child: const Text('Đóng'),
-        ),
-        FilledButton(
-          onPressed: isLoading || isSaving ? null : saveWord,
-          child: isSaving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
-                )
-              : Text(actionLabel),
-        ),
-      ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
+              child: Text(strings.close),
+            ),
+            FilledButton(
+              onPressed:
+                  isLoading || isSaving ? null : saveWord,
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(actionLabel(strings)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

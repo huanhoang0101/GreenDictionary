@@ -1,5 +1,7 @@
-
 import 'package:flutter/material.dart';
+
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class TranslationLanguageSelector extends StatelessWidget {
   final String value;
@@ -15,21 +17,20 @@ class TranslationLanguageSelector extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const Map<String, String> languages = {
-    'AUTO': 'Tự động nhận diện',
-    'JA': '日本語',
-    'EN': 'English',
-    'VI': 'Tiếng Việt',
-  };
-
   @override
   Widget build(BuildContext context) {
-    final options = isSource
-        ? ['AUTO', 'JA', 'EN', 'VI']
-        : ['JA', 'EN', 'VI'];
+    final strings = AppStrings(appLanguage.value);
 
-    final selectedValue =
-        options.contains(value) ? value : options.first;
+    final Map<String, String> languages = {
+      'AUTO': strings.autoDetect,
+      'JA': '日本語',
+      'EN': strings.english,
+      'VI': strings.vietnamese,
+    };
+
+    final options = isSource ? ['AUTO', 'JA', 'EN', 'VI'] : ['JA', 'EN', 'VI'];
+
+    final selectedValue = options.contains(value) ? value : options.first;
 
     return DropdownButton<String>(
       value: selectedValue,
@@ -38,10 +39,7 @@ class TranslationLanguageSelector extends StatelessWidget {
       items: options.map((code) {
         return DropdownMenuItem<String>(
           value: code,
-          child: Text(
-            languages[code] ?? code,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(languages[code] ?? code, overflow: TextOverflow.ellipsis),
         );
       }).toList(),
       onChanged: isLoading

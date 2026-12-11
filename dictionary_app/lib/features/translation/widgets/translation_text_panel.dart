@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
+
 class TranslationTextPanel extends StatelessWidget {
   final String title;
   final Widget languageSelector;
@@ -18,6 +21,7 @@ class TranslationTextPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings(appLanguage.value);
     return Container(
       height: 350,
       padding: const EdgeInsets.all(16),
@@ -40,7 +44,7 @@ class TranslationTextPanel extends StatelessWidget {
             children: [
               Expanded(child: languageSelector),
               IconButton(
-                tooltip: 'Sao chép',
+                tooltip: strings.copy,
                 onPressed: onCopy,
                 icon: const Icon(Icons.copy_rounded),
               ),

@@ -166,10 +166,10 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
     return strings.save;
   }
 
-  String get grammarTitle {
-    return widget.grammar['pattern']?.toString() ??
-        'Grammar';
-  }
+  String grammarTitle(AppStrings strings) {
+  return widget.grammar['pattern']?.toString() ??
+      strings.grammarTitle;
+}
 
   Future<void> saveGrammar(AppStrings strings) async {
     if (!hasChanges) {
@@ -243,7 +243,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        grammarTitle,
+                        grammarTitle(strings),
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

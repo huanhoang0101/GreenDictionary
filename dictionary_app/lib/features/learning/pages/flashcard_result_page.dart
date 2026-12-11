@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
+
 class FlashcardResultPage extends StatelessWidget {
   final int total;
   final int notKnown;
@@ -25,236 +28,250 @@ class FlashcardResultPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final results = [
-      _ResultItem(
-        label: 'Chưa thuộc',
-        count: notKnown,
-        color: _red,
-        icon: Icons.close_rounded,
-      ),
-      _ResultItem(
-        label: 'Thuộc lơ mơ',
-        count: vague,
-        color: _orange,
-        icon: Icons.question_mark_rounded,
-      ),
-      _ResultItem(
-        label: 'Đã thuộc',
-        count: known,
-        color: _green,
-        icon: Icons.check_rounded,
-      ),
-    ];
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-    return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        title: const Text(
-          'Kết quả ôn tập',
-          style: TextStyle(
-            color: Color(0xFF263238),
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+        final results = [
+          _ResultItem(
+            label: strings.notRemembered,
+            count: notKnown,
+            color: _red,
+            icon: Icons.close_rounded,
           ),
-        ),
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF263238),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: false,
-        toolbarHeight: 58,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: Color(0xFFE8EEEE)),
-        ),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxHeight < 600;
-            final horizontalPadding = constraints.maxWidth < 500 ? 18.0 : 28.0;
-            final chartSize = compact ? 112.0 : 148.0;
+          _ResultItem(
+            label: strings.rememberedVaguely,
+            count: vague,
+            color: _orange,
+            icon: Icons.question_mark_rounded,
+          ),
+          _ResultItem(
+            label: strings.remembered,
+            count: known,
+            color: _green,
+            icon: Icons.check_rounded,
+          ),
+        ];
 
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: horizontalPadding,
-                    vertical: compact ? 10 : 20,
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
+        return Scaffold(
+          backgroundColor: _background,
+          appBar: AppBar(
+            title: Text(
+              strings.flashcardResultTitle,
+              style: const TextStyle(
+                color: Color(0xFF263238),
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            automaticallyImplyLeading: false,
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF263238),
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: false,
+            toolbarHeight: 58,
+            bottom: const PreferredSize(
+              preferredSize: Size.fromHeight(1),
+              child: Divider(height: 1, thickness: 1, color: Color(0xFFE8EEEE)),
+            ),
+          ),
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxHeight < 600;
+                final horizontalPadding = constraints.maxWidth < 500
+                    ? 18.0
+                    : 28.0;
+                final chartSize = compact ? 112.0 : 148.0;
+
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                        vertical: compact ? 10 : 20,
+                      ),
+                      child: Column(
                         children: [
-                          Container(
-                            width: compact ? 38 : 44,
-                            height: compact ? 38 : 44,
-                            decoration: BoxDecoration(
-                              color: _primary.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                            child: const Icon(
-                              Icons.celebration_rounded,
-                              color: _primary,
-                            ),
+                          Row(
+                            children: [
+                              Container(
+                                width: compact ? 38 : 44,
+                                height: compact ? 38 : 44,
+                                decoration: BoxDecoration(
+                                  color: _primary.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                child: const Icon(
+                                  Icons.celebration_rounded,
+                                  color: _primary,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      strings.reviewCompleted,
+                                      style: TextStyle(
+                                        color: _dark,
+                                        fontSize: compact ? 18 : 21,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      '${strings.reviewedCards} $total ${strings.cardsUnit}',
+                                      style: const TextStyle(
+                                        color: Colors.black54,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
+
+                          SizedBox(height: compact ? 12 : 18),
+
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(compact ? 16 : 22),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: const Color(0xFFE8EEEE),
+                              ),
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Hoàn thành ôn tập!',
-                                  style: TextStyle(
-                                    color: _dark,
-                                    fontSize: compact ? 18 : 21,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        strings.yourResult,
+                                        style: const TextStyle(
+                                          color: _dark,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '$total ${strings.cardsUnit}',
+                                      style: const TextStyle(
+                                        color: Colors.black45,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  'Bạn đã ôn tập $total thẻ',
-                                  style: const TextStyle(
-                                    color: Colors.black54,
-                                    fontSize: 13,
-                                  ),
-                                ),
+                                SizedBox(height: compact ? 10 : 14),
+                                ...List.generate(results.length, (index) {
+                                  final item = results[index];
+                                  final percent = total <= 0
+                                      ? 0
+                                      : (item.count / total * 100).round();
+
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      top: index == 0 ? 0 : (compact ? 9 : 12),
+                                    ),
+                                    child: _ResultRow(
+                                      item: item,
+                                      percent: percent,
+                                      compact: compact,
+                                    ),
+                                  );
+                                }),
                               ],
                             ),
                           ),
-                        ],
-                      ),
 
-                      SizedBox(height: compact ? 12 : 18),
+                          SizedBox(height: compact ? 8 : 12),
 
-                      // Bảng kết quả là nội dung chính của trang.
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(compact ? 16 : 22),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE8EEEE)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Expanded(
-                                  child: Text(
-                                    'Kết quả của bạn',
-                                    style: TextStyle(
-                                      color: _dark,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Center(
+                              child: SizedBox(
+                                width: chartSize,
+                                height: chartSize,
+                                child: CustomPaint(
+                                  painter: _PieChartPainter(
+                                    values: [notKnown, vague, known],
+                                    colors: const [_red, _orange, _green],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  icon: const Icon(
+                                    Icons.check_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(strings.finish),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: _dark,
+                                    side: const BorderSide(
+                                      color: Color(0xFFD7E1E0),
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: compact ? 11 : 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  '$total thẻ',
-                                  style: const TextStyle(
-                                    color: Colors.black45,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  icon: const Icon(
+                                    Icons.replay_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(strings.reviewAgain),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: _primary,
+                                    foregroundColor: Colors.white,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: compact ? 11 : 14,
+                                    ),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
-                            SizedBox(height: compact ? 10 : 14),
-                            ...List.generate(results.length, (index) {
-                              final item = results[index];
-                              final percent = total <= 0
-                                  ? 0
-                                  : (item.count / total * 100).round();
-
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  top: index == 0 ? 0 : (compact ? 9 : 12),
-                                ),
-                                child: _ResultRow(
-                                  item: item,
-                                  percent: percent,
-                                  compact: compact,
-                                ),
-                              );
-                            }),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: compact ? 8 : 12),
-
-                      // Dùng phần không gian còn lại cho biểu đồ,
-                      // tránh để một khoảng trống lớn trước hai nút.
-                      Expanded(
-                        child: Center(
-                          child: SizedBox(
-                            width: chartSize,
-                            height: chartSize,
-                            child: CustomPaint(
-                              painter: _PieChartPainter(
-                                values: [notKnown, vague, known],
-                                colors: const [_red, _orange, _green],
                               ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Hai nút đặt cạnh nhau, cùng chiều cao và không kéo dài quá rộng.
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => Navigator.pop(context, false),
-                              icon: const Icon(Icons.check_rounded, size: 18),
-                              label: const Text('Hoàn thành'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: _dark,
-                                side: const BorderSide(
-                                  color: Color(0xFFD7E1E0),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  vertical: compact ? 11 : 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: () => Navigator.pop(context, true),
-                              icon: const Icon(Icons.replay_rounded, size: 18),
-                              label: const Text('Ôn tập lại'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: _primary,
-                                foregroundColor: Colors.white,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: compact ? 11 : 14,
-                                ),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
