@@ -461,6 +461,34 @@ class AppStrings {
 
   String get allLevels => _get('Tất cả', 'すべて', 'All');
 
+    // Flashcard Result Page
+  String get flashcardResultTitle =>
+      _get('Kết quả ôn tập', '復習結果', 'Review Results');
+
+  String get reviewCompleted =>
+      _get('Hoàn thành ôn tập!', '復習完了！', 'Review Completed!');
+
+  String get reviewedCards =>
+      _get('Bạn đã ôn tập', '復習したカード数：', 'You reviewed');
+
+  String get yourResult =>
+      _get('Kết quả của bạn', 'あなたの結果', 'Your Results');
+
+  String get notRemembered =>
+      _get('Chưa thuộc', 'まだ覚えていない', 'Not Remembered');
+
+  String get rememberedVaguely =>
+      _get('Thuộc lơ mơ', '少し覚えている', 'Remembered Vaguely');
+
+  String get remembered =>
+      _get('Đã thuộc', '覚えた', 'Remembered');
+
+  String get cardsUnit => _get('thẻ', '枚', 'cards');
+
+  String get finish => _get('Hoàn thành', '完了', 'Finish');
+
+  String get reviewAgain => _get('Ôn tập lại', 'もう一度復習', 'Review Again');
+
   // Vocabulary groups page
   String get savedData => _get('Dữ liệu đã lưu', '保存したデータ', 'Saved Data');
 
@@ -608,6 +636,121 @@ class AppStrings {
     'Vocabulary groups updated!',
   );
 
+  // Flashcard
+  String get noFlashcards => _get(
+    'Không có thẻ nào để ôn tập.',
+    '復習するカードがありません。',
+    'No flashcards to review.',
+  );
+
+  String get noGrammarPattern => _get(
+    'Không có mẫu ngữ pháp',
+    '文法パターンがありません',
+    'No grammar pattern',
+  );
+
+  String get noWord => _get(
+    'Không có từ',
+    '単語がありません',
+    'No word available',
+  );
+
+  String get grammarFormationLabel =>
+      _get('Cấu trúc:', '接続・形：', 'Formation:');
+
+  String get cardMeaning => _get('Ý nghĩa', '意味', 'Meaning');
+
+  String get rememberThisWord =>
+      _get('Hãy nhớ từ này', 'この単語を覚えましょう', 'Remember this word');
+
+  String get tapToSeeFront =>
+      _get('Chạm để xem mặt trước', 'タップして表面を見る', 'Tap to see the front');
+
+  String get tapToSeeMeaning =>
+      _get('Chạm vào thẻ để xem nghĩa', 'タップして意味を見る', 'Tap the card to see the meaning');
+
+  String get goBack => _get('Quay lại', '戻る', 'Back');
+
+  String get howWellRemember =>
+      _get('Bạn nhớ được thẻ này đến mức nào?',
+          'このカードをどのくらい覚えていますか？',
+          'How well do you remember this card?');
+
+
+  // Translation Page
+  String get autoDetect =>
+      _get('Tự động nhận diện', '自動検出', 'Auto Detect');
+
+  String get unknownLanguage =>
+      _get('Không xác định', '不明', 'Unknown');
+
+  String get vietnamese =>
+      _get('Tiếng Việt', 'ベトナム語', 'Vietnamese');
+
+  String get english =>
+      _get('Tiếng Anh', '英語', 'English');
+
+  String get originalText =>
+      _get('Văn bản gốc', '原文', 'Original Text');
+
+  String get translatedText =>
+      _get('Bản dịch', '翻訳', 'Translation');
+
+  String get detectedLanguage =>
+      _get('Đã nhận diện:', '検出された言語：', 'Detected:');
+
+  String get enterTextToTranslate => _get(
+    'Nhập văn bản cần dịch...',
+    '翻訳する文章を入力してください...',
+    'Enter text to translate...',
+  );
+
+  String get translateText =>
+      _get('Dịch văn bản', '翻訳する', 'Translate Text');
+
+  String get translationPlaceholder => _get(
+    'Bản dịch sẽ xuất hiện ở đây...',
+    'ここに翻訳が表示されます...',
+    'Translation will appear here...',
+  );
+
+  String get changeLanguage =>
+      _get('Đổi ngôn ngữ', '言語を切り替える', 'Swap Languages');
+
+  String get copy => _get('Sao chép', 'コピー', 'Copy');
+
+  String get copiedText =>
+      _get('Đã sao chép văn bản.', 'テキストをコピーしました。', 'Text copied.');
+
+  String get translationPageTitle =>
+      _get('Dịch văn bản', 'テキスト翻訳', 'Text Translation');
+
+  String get translationPageDescription => _get(
+    'Dịch nhanh giữa tiếng Nhật, tiếng Anh và tiếng Việt.',
+    '日本語・英語・ベトナム語をすばやく翻訳できます。',
+    'Translate quickly between Japanese, English, and Vietnamese.',
+  );
+
+  String get enterTextError => _get(
+    'Vui lòng nhập nội dung cần dịch.',
+    '翻訳する文章を入力してください。',
+    'Please enter text to translate.',
+  );
+
+  String get sameLanguageError => _get(
+    'Ngôn ngữ nguồn và đích không được giống nhau.',
+    '翻訳元と翻訳先の言語を同じにすることはできません。',
+    'Source and target languages must be different.',
+  );
+
+  String get translationResultError => _get(
+    'Không nhận được kết quả dịch.',
+    '翻訳結果を取得できませんでした。',
+    'Could not receive the translation result.',
+  );
+
+  String get translating =>
+      _get('Đang dịch văn bản...', '翻訳中...', 'Translating...');
 
 
   String _get(String vi, String ja, String en) {
