@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../services/vocabulary_group_service.dart';
 import '../services/saved_vocabulary_service.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class SaveVocabularyDialog extends StatefulWidget {
   final Map<String, dynamic> word;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 import '../services/lookup_history_service.dart';
 import 'word_detail_page.dart';
 import '../../grammar/pages/grammar_detail_page.dart';
@@ -44,9 +46,7 @@ class _LookupHistoryPageState extends State<LookupHistoryPage> {
   String formatHistoryTime(dynamic value) {
     final dateTime = _parseDateTime(value);
 
-    if (dateTime == null) {
-      return '--:--';
-    }
+    if (dateTime == null) return '--:--';
 
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
@@ -108,94 +108,95 @@ class _LookupHistoryPageState extends State<LookupHistoryPage> {
     final isLoggedIn =
         Supabase.instance.client.auth.currentUser != null;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FA),
-      appBar: AppBar(
-        title: const Text('Lịch sử tra cứu'),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF263238),
-      ),
-      body: !isLoggedIn
-          ? const Center(
-              child: Text('Đăng nhập để xem lịch sử tra cứu.'),
-            )
-          : FutureBuilder<List<Map<String, dynamic>>>(
-              future: _historyFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFF35A995),
-                    ),
-                  );
-                }
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
 
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'Không thể tải lịch sử tra cứu.',
+        return Scaffold(
+          backgroundColor: const Color(0xFFF7F9FA),
+          appBar: AppBar(
+            title: Text(strings.lookupHistory),
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF263238),
+          ),
+          body: !isLoggedIn
+              ? Center(
+                  child: Text(strings.loginToViewHistory),
+                )
+              : FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _historyFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF35A995),
                         ),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: _reload,
-                          child: const Text('Thử lại'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                final items = snapshot.data ?? [];
-
-                if (items.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      'Bạn chưa có lịch sử tra cứu.',
-                    ),
-                  );
-                }
-
-                final groups = _groupByDate(items);
-
-                return RefreshIndicator(
-                  onRefresh: _reload,
-                  child: ListView(
-                    // Tăng lề trái/phải cho trang lịch sử
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    children: groups.entries.map((entry) {
-                      return Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: 12,
-                              bottom: 10,
-                            ),
-                            child: Text(
-                              entry.key,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF263238),
-                              ),
-                            ),
-                          ),
-                          ...entry.value.map(_buildHistoryItem),
-                        ],
                       );
-                    }).toList(),
-                  ),
-                );
-              },
-            ),
+                    }
+
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(strings.historyLoadFailed),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                              onPressed: _reload,
+                              child: Text(strings.retry),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    final items = snapshot.data ?? [];
+
+                    if (items.isEmpty) {
+                      return Center(
+                        child: Text(strings.noSearchHistory),
+                      );
+                    }
+
+                    final groups = _groupByDate(items);
+
+                    return RefreshIndicator(
+                      onRefresh: _reload,
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                        children: groups.entries.map((entry) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 12,
+                                  bottom: 10,
+                                ),
+                                child: Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF263238),
+                                  ),
+                                ),
+                              ),
+                              ...entry.value.map(_buildHistoryItem),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    );
+                  },
+                ),
+        );
+      },
     );
   }
 
@@ -205,7 +206,6 @@ class _LookupHistoryPageState extends State<LookupHistoryPage> {
     final reading = item['reading']?.toString() ?? '';
     final meaning = item['meaning']?.toString() ?? '';
 
-    // Chuyển searched_at sang giờ địa phương trước khi hiển thị
     final timeText = formatHistoryTime(item['searched_at']);
 
     return Card(

@@ -1,8 +1,11 @@
+
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 import '../services/vocabulary_group_service.dart';
 import '../services/saved_vocabulary_service.dart';
 import 'vocabulary_words_page.dart';
@@ -30,9 +33,8 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
 
     loadData();
 
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
-      data,
-    ) {
+    _authSubscription =
+        Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       final event = data.event;
 
       if (event == AuthChangeEvent.signedIn ||
@@ -40,7 +42,6 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
           event == AuthChangeEvent.tokenRefreshed) {
         if (!mounted) return;
 
-        // Hủy kết quả tải dữ liệu cũ nếu có.
         _loadRequestId++;
 
         if (event == AuthChangeEvent.signedOut) {
@@ -68,15 +69,16 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     super.dispose();
   }
 
-  // Tải danh sách nhóm và tổng số mục đã lưu.
   Future<void> loadData() async {
+    final requestId = ++_loadRequestId;
+
     try {
       final results = await Future.wait([
         VocabularyGroupService.getGroups(),
         SavedVocabularyService.getAllSavedItems(),
       ]);
 
-      if (!mounted) return;
+      if (!mounted || requestId != _loadRequestId) return;
 
       setState(() {
         groups = results[0];
@@ -84,20 +86,21 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
         isLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestId != _loadRequestId) return;
 
       setState(() {
         isLoading = false;
       });
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
     }
   }
 
-  // Lấy số mục trong một nhóm từ kết quả Supabase.
   int getGroupItemCount(Map<String, dynamic> group) {
-    final relations = group['vocabulary_group_words'] as List<dynamic>? ?? [];
+    final relations =
+        group['vocabulary_group_words'] as List<dynamic>? ?? [];
 
     if (relations.isEmpty) return 0;
 
@@ -106,7 +109,6 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     return count is int ? count : int.tryParse('$count') ?? 0;
   }
 
-  // Định dạng ngày dd/MM/yyyy.
   String formatDate(dynamic value) {
     if (value == null) return '--/--/----';
 
@@ -123,8 +125,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     return '$day/$month/$year';
   }
 
-  // Tạo nhóm mới.
-  Future<void> showCreateGroupDialog() async {
+  Future<void> showCreateGroupDialog(AppStrings strings) async {
     final nameController = TextEditingController();
     final descriptionController = TextEditingController();
 
@@ -132,23 +133,23 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Tạo nhóm từ vựng'),
+          title: Text(strings.createVocabularyGroup),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Tên nhóm',
-                  hintText: 'Ví dụ: JLPT N2',
+                decoration: InputDecoration(
+                  labelText: strings.groupName,
+                  hintText: strings.groupNameHint,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Mô tả (không bắt buộc)',
+                decoration: InputDecoration(
+                  labelText: strings.groupDescription,
                 ),
               ),
             ],
@@ -156,7 +157,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Hủy'),
+              child: Text(strings.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -164,7 +165,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
 
                 if (name.isEmpty) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(content: Text('Vui lòng nhập tên nhóm.')),
+                    SnackBar(content: Text(strings.enterGroupName)),
                   );
                   return;
                 }
@@ -180,13 +181,13 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   }
                 } catch (error) {
                   if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(
-                      dialogContext,
-                    ).showSnackBar(SnackBar(content: Text(error.toString())));
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      SnackBar(content: Text(error.toString())),
+                    );
                   }
                 }
               },
-              child: const Text('Tạo'),
+              child: Text(strings.create),
             ),
           ],
         );
@@ -201,24 +202,29 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     }
   }
 
-  // Đổi tên nhóm.
-  Future<void> showRenameGroupDialog(String groupId, String currentName) async {
+  Future<void> showRenameGroupDialog(
+    String groupId,
+    String currentName,
+    AppStrings strings,
+  ) async {
     final nameController = TextEditingController(text: currentName);
 
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Đổi tên nhóm'),
+          title: Text(strings.renameGroup),
           content: TextField(
             controller: nameController,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Tên nhóm mới'),
+            decoration: InputDecoration(
+              labelText: strings.newGroupName,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Hủy'),
+              child: Text(strings.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -226,9 +232,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
 
                 if (newName.isEmpty) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(
-                      content: Text('Tên nhóm không được để trống.'),
-                    ),
+                    SnackBar(content: Text(strings.groupNameRequired)),
                   );
                   return;
                 }
@@ -244,13 +248,13 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   }
                 } catch (error) {
                   if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(
-                      dialogContext,
-                    ).showSnackBar(SnackBar(content: Text(error.toString())));
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      SnackBar(content: Text(error.toString())),
+                    );
                   }
                 }
               },
-              child: const Text('Lưu'),
+              child: Text(strings.save),
             ),
           ],
         );
@@ -264,21 +268,26 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     }
   }
 
-  // Xóa nhóm.
-  Future<void> deleteGroup(String groupId, String groupName) async {
+  Future<void> deleteGroup(
+    String groupId,
+    String groupName,
+    AppStrings strings,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa nhóm?'),
-        content: Text('Bạn có chắc muốn xóa nhóm "$groupName"?'),
+        title: Text(strings.deleteGroupQuestion),
+        content: Text(
+          '${strings.confirmDeleteGroup} "$groupName"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Hủy'),
+            child: Text(strings.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Xóa'),
+            child: Text(strings.delete),
           ),
         ],
       ),
@@ -292,15 +301,19 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
     }
   }
 
-  // Thẻ nhóm.
-  Widget buildGroupCard(Map<String, dynamic> group) {
+  Widget buildGroupCard(
+    Map<String, dynamic> group,
+    AppStrings strings,
+  ) {
     final groupId = group['id'].toString();
-    final groupName = group['name']?.toString() ?? 'Nhóm chưa đặt tên';
+    final groupName =
+        group['name']?.toString() ?? strings.groupNotNamed;
     final itemCount = getGroupItemCount(group);
 
     final updatedAt = group['updated_at'] ?? group['created_at'];
@@ -320,8 +333,10 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  VocabularyWordsPage(groupId: groupId, title: groupName),
+              builder: (context) => VocabularyWordsPage(
+                groupId: groupId,
+                title: groupName,
+              ),
             ),
           ).then((_) => loadData());
         },
@@ -350,38 +365,46 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     iconSize: 21,
-                    tooltip: 'Tùy chọn',
+                    tooltip: strings.options,
                     onSelected: (value) {
                       if (value == 'rename') {
-                        showRenameGroupDialog(groupId, groupName);
+                        showRenameGroupDialog(
+                          groupId,
+                          groupName,
+                          strings,
+                        );
                       } else if (value == 'delete') {
-                        deleteGroup(groupId, groupName);
+                        deleteGroup(
+                          groupId,
+                          groupName,
+                          strings,
+                        );
                       }
                     },
                     itemBuilder: (context) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'rename',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined, size: 18),
-                            SizedBox(width: 8),
-                            Text('Đổi tên'),
+                            const Icon(Icons.edit_outlined, size: 18),
+                            const SizedBox(width: 8),
+                            Text(strings.rename),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.delete_outline,
                               size: 18,
                               color: Colors.red,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
-                              'Xóa nhóm',
-                              style: TextStyle(color: Colors.red),
+                              strings.delete,
+                              style: const TextStyle(color: Colors.red),
                             ),
                           ],
                         ),
@@ -390,9 +413,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 8),
-
               Text(
                 groupName,
                 maxLines: 2,
@@ -404,16 +425,17 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   color: Color(0xFF263238),
                 ),
               ),
-
               const Spacer(),
-
-              const Divider(height: 14, thickness: 1, color: Color(0xFFEEF1F1)),
-
+              const Divider(
+                height: 14,
+                thickness: 1,
+                color: Color(0xFFEEF1F1),
+              ),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      '$itemCount mục',
+                      '$itemCount ${strings.itemCount}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -448,111 +470,128 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        title: const Text('Dữ liệu đã lưu'),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        actions: [
-          IconButton(
-            onPressed: loadData,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Làm mới',
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        final strings = AppStrings(language);
+
+        return Scaffold(
+          backgroundColor: backgroundColor,
+          appBar: AppBar(
+            title: Text(strings.savedData),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            actions: [
+              IconButton(
+                onPressed: loadData,
+                icon: const Icon(Icons.refresh),
+                tooltip: strings.refresh,
+              ),
+            ],
           ),
-        ],
-      ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: loadData,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  // Tất cả mục đã lưu.
-                  Card(
-                    color: Colors.white,
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFE0F2EE),
-                        child: Icon(Icons.bookmark, color: primaryColor),
-                      ),
-                      title: const Text(
-                        'Tất cả mục đã lưu',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text('$savedWordCount mục đã lưu'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const VocabularyWordsPage(
-                              title: 'Tất cả mục đã lưu',
+          body: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: loadData,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Card(
+                        color: Colors.white,
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: Color(0xFFE0F2EE),
+                            child: Icon(
+                              Icons.bookmark,
+                              color: primaryColor,
                             ),
                           ),
-                        ).then((_) => loadData());
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Tiêu đề nhóm.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Nhóm của tôi',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          title: Text(
+                            strings.allSavedItems,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '$savedWordCount ${strings.saveCount}',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    VocabularyWordsPage(
+                                  title: strings.allSavedItems,
+                                ),
+                              ),
+                            ).then((_) => loadData());
+                          },
                         ),
                       ),
-                      TextButton.icon(
-                        onPressed: showCreateGroupDialog,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Tạo nhóm'),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  if (groups.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Column(
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(Icons.folder_open, size: 48, color: Colors.grey),
-                          SizedBox(height: 12),
-                          Text('Bạn chưa có nhóm từ vựng nào.'),
                           Text(
-                            'Hãy tạo nhóm đầu tiên!',
-                            style: TextStyle(color: Colors.grey),
+                            strings.myGroups,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                showCreateGroupDialog(strings),
+                            icon: const Icon(Icons.add),
+                            label: Text(strings.createGroup),
                           ),
                         ],
                       ),
-                    )
-                  else
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: groups.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                      const SizedBox(height: 8),
+                      if (groups.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 32),
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.folder_open,
+                                size: 48,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(strings.noVocabularyGroups),
+                              Text(
+                                strings.createFirstGroup,
+                                style: const TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: groups.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             crossAxisSpacing: 14,
                             mainAxisSpacing: 16,
                             mainAxisExtent: 150,
                           ),
-                      itemBuilder: (context, index) {
-                        return buildGroupCard(groups[index]);
-                      },
-                    ),
-                ],
-              ),
-            ),
+                          itemBuilder: (context, index) {
+                            return buildGroupCard(
+                              groups[index],
+                              strings,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+        );
+      },
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 import '../services/dictionary_service.dart';
 import '../services/example_sentence_service.dart';
 import '../../vocabulary/widgets/save_vocabulary_dialog.dart';
@@ -74,8 +75,10 @@ class _WordDetailPageState extends State<WordDetailPage> {
   Future<void> _saveWord(
     BuildContext context,
     Map<String, dynamic> word,
+    AppLanguage language,
   ) async {
     var user = Supabase.instance.client.auth.currentUser;
+    final strings = AppStrings(language);
 
     if (user == null) {
       final loginResult = await Navigator.push<bool>(
@@ -91,7 +94,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
     if (word['id'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Từ vựng không có ID hợp lệ.')),
+        SnackBar(content: Text(strings.invalidVocabularyId)),
       );
       return;
     }
@@ -109,7 +112,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
     if (result == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã cập nhật nhóm từ vựng!')),
+        SnackBar(content: Text(strings.vocabularyGroupsSaved)),
       );
     }
   }
@@ -216,7 +219,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
 
                   if (!context.mounted) return;
 
-                  await _saveWord(context, word);
+                  await _saveWord(context, word, language);
                 },
                 icon: const Icon(Icons.bookmark_add_outlined),
               ),

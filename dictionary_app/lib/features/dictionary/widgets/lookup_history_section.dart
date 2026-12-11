@@ -8,6 +8,8 @@ import '../services/lookup_history_service.dart';
 import '../pages/lookup_history_page.dart';
 import '../pages/word_detail_page.dart';
 import '../../grammar/pages/grammar_detail_page.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_strings.dart';
 
 class LookupHistorySection extends StatefulWidget {
   const LookupHistorySection({super.key});
@@ -20,7 +22,7 @@ class _LookupHistorySectionState extends State<LookupHistorySection> {
   late Future<List<Map<String, dynamic>>> _historyFuture;
   StreamSubscription<AuthState>? _authSubscription;
 
-  bool _isHoveringMore = false;
+  //bool _isHoveringMore = false;
 
   @override
   void initState() {
@@ -176,83 +178,91 @@ class _LookupHistorySectionState extends State<LookupHistorySection> {
     if (Supabase.instance.client.auth.currentUser == null) {
       return const SizedBox.shrink();
     }
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLanguage,
+      builder: (context, language, child) {
+        return FutureBuilder<List<Map<String, dynamic>>>(
+          future: _historyFuture,
+          builder: (context, snapshot) {
+            final items = snapshot.data ?? [];
+            final strings = AppStrings(language);
 
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _historyFuture,
-      builder: (context, snapshot) {
-        final items = snapshot.data ?? [];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  // Luôn căn trái với thanh tìm kiếm
+                  Text(
+                    strings.recentSearches,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263238),
+                    ),
+                  ),
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            children: [
-              // Luôn căn trái với thanh tìm kiếm
-              const Text(
-                'Tra cứu gần đây',
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF263238),
-                ),
-              ),
+                  const SizedBox(width: 8),
 
-              const SizedBox(width: 8),
+                  // Phần chip tự co giãn theo khoảng trống
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (snapshot.connectionState ==
+                                ConnectionState.waiting ||
+                            items.isEmpty) {
+                          return const SizedBox(height: 32);
+                        }
 
-              // Phần chip tự co giãn theo khoảng trống
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (snapshot.connectionState == ConnectionState.waiting ||
-                        items.isEmpty) {
-                      return const SizedBox(height: 32);
-                    }
+                        final textDirection = Directionality.of(context);
 
-                    final textDirection = Directionality.of(context);
+                        final chips = _buildFittingChips(
+                          items,
+                          constraints.maxWidth,
+                          textDirection,
+                        );
 
-                    final chips = _buildFittingChips(
-                      items,
-                      constraints.maxWidth,
-                      textDirection,
-                    );
+                        return SizedBox(
+                          height: 36,
+                          child: ClipRect(child: Row(children: chips)),
+                        );
+                      },
+                    ),
+                  ),
 
-                    return SizedBox(
-                      height: 36,
-                      child: ClipRect(child: Row(children: chips)),
-                    );
-                  },
-                ),
-              ),
+                  const SizedBox(width: 8),
 
-              const SizedBox(width: 8),
-
-              // Luôn căn phải với thanh tìm kiếm
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: _openHistoryPage,
-                    mouseCursor: SystemMouseCursors.click,
-                    hoverColor: const Color(0xFFE8F7F3),
-                    borderRadius: BorderRadius.circular(6),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      child: Text(
-                        'Xem thêm',
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF35A995),
+                  // Luôn căn phải với thanh tìm kiếm
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _openHistoryPage,
+                        mouseCursor: SystemMouseCursors.click,
+                        hoverColor: const Color(0xFFE8F7F3),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(strings.viewMore,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF35A995),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
