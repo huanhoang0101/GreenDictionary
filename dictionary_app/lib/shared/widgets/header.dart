@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,12 +21,12 @@ class Header extends StatelessWidget {
   });
 
   List<String> _menuTitles(AppStrings strings) => [
-    strings.searchWords,
-    strings.savedWords,
-    strings.grammar,
-    strings.translate,
-    strings.mockExam,
-  ];
+        strings.searchWords,
+        strings.savedWords,
+        strings.grammar,
+        strings.translate,
+        strings.mockExam,
+      ];
 
   static const List<IconData> menuIcons = [
     Icons.search,
@@ -53,23 +54,25 @@ class Header extends StatelessWidget {
     onMenuSelected(5);
   }
 
-  Future<void> _logout(BuildContext context) async {
+  Future<void> _logout(
+    BuildContext context,
+    AppStrings strings,
+  ) async {
     try {
       await AuthService.signOut();
 
       if (!context.mounted) return;
 
-      // Sau khi đăng xuất, trở về trang tra cứu từ.
       onMenuSelected(0);
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đã đăng xuất thành công.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.logoutSuccess)),
+      );
     } catch (error) {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đăng xuất thất bại. Vui lòng thử lại.')),
+        SnackBar(content: Text(strings.logoutFailed)),
       );
     }
   }
@@ -82,22 +85,26 @@ class Header extends StatelessWidget {
         final user = AuthService.currentUser;
         final isLoggedIn = user != null;
 
-        final userName =
-            user?.userMetadata?['full_name']?.toString().trim().isNotEmpty ==
-                true
-            ? user!.userMetadata!['full_name'].toString()
-            : user?.email ?? 'Tài khoản';
-
         return ValueListenableBuilder<AppLanguage>(
           valueListenable: appLanguage,
           builder: (context, language, child) {
             final strings = AppStrings(language);
             final menuTitles = _menuTitles(strings);
 
+            final fullName =
+                user?.userMetadata?['full_name']?.toString().trim();
+
+            final userName = (fullName != null && fullName.isNotEmpty)
+                ? fullName
+                : user?.email ?? strings.account;
+
             return Container(
               width: double.infinity,
               color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 16,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1200),
@@ -107,7 +114,6 @@ class Header extends StatelessWidget {
 
                       return Row(
                         children: [
-                          // Logo: luôn trở về trang Tra cứu từ.
                           InkWell(
                             onTap: () => onMenuSelected(0),
                             borderRadius: BorderRadius.circular(8),
@@ -133,7 +139,6 @@ class Header extends StatelessWidget {
 
                           const Spacer(),
 
-                          // Menu trên desktop.
                           if (!isMobile) ...[
                             for (int i = 0; i < menuTitles.length; i++)
                               Padding(
@@ -161,7 +166,6 @@ class Header extends StatelessWidget {
                             const SizedBox(width: 12),
 
                             if (isLoggedIn) ...[
-                              // Tên tài khoản: mở Dashboard trong AppShell.
                               InkWell(
                                 onTap: _openDashboard,
                                 borderRadius: BorderRadius.circular(8),
@@ -197,8 +201,8 @@ class Header extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               TextButton(
-                                onPressed: () => _logout(context),
-                                child: const Text('Đăng xuất'),
+                                onPressed: () => _logout(context, strings),
+                                child: Text(strings.logout),
                               ),
                             ] else ...[
                               TextButton(
@@ -229,7 +233,6 @@ class Header extends StatelessWidget {
 
                           const LanguageSelector(),
 
-                          // Menu trên điện thoại.
                           if (isMobile) ...[
                             const SizedBox(width: 8),
                             IconButton(
@@ -272,12 +275,13 @@ class Header extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Năm menu chính.
               for (int i = 0; i < menuTitles.length; i++)
                 ListTile(
                   leading: Icon(
                     menuIcons[i],
-                    color: selectedIndex == i ? const Color(0xFF35A995) : null,
+                    color: selectedIndex == i
+                        ? const Color(0xFF35A995)
+                        : null,
                   ),
                   title: Text(menuTitles[i]),
                   selected: selectedIndex == i,
@@ -292,7 +296,7 @@ class Header extends StatelessWidget {
               if (isLoggedIn) ...[
                 ListTile(
                   leading: const Icon(Icons.dashboard_outlined),
-                  title: const Text('Dashboard'),
+                  title: Text(strings.dashboard),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _openDashboard();
@@ -300,21 +304,23 @@ class Header extends StatelessWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.account_circle_outlined),
-                  title: const Text('Hồ sơ cá nhân'),
+                  title: Text(strings.profile),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const ProfilePage()),
+                      MaterialPageRoute(
+                        builder: (_) => const ProfilePage(),
+                      ),
                     );
                   },
                 ),
                 ListTile(
                   leading: const Icon(Icons.logout),
-                  title: const Text('Đăng xuất'),
+                  title: Text(strings.logout),
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    _logout(context);
+                    _logout(context, strings);
                   },
                 ),
               ] else ...[

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/localization/app_strings.dart';
 import '../../dictionary/services/dictionary_service.dart';
 import '../../dictionary/pages/word_detail_page.dart';
@@ -6,10 +7,7 @@ import '../../dictionary/pages/word_detail_page.dart';
 class VocabularySection extends StatefulWidget {
   final AppStrings strings;
 
-  const VocabularySection({
-    super.key,
-    required this.strings,
-  });
+  const VocabularySection({super.key, required this.strings});
 
   @override
   State<VocabularySection> createState() => _VocabularySectionState();
@@ -61,77 +59,75 @@ class _VocabularySectionState extends State<VocabularySection> {
   void openWordDetail(Map<String, dynamic> word) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => WordDetailPage(word: word),
-      ),
+      MaterialPageRoute(builder: (_) => WordDetailPage(word: word)),
     );
   }
 
   // Lấy cách viết tiếng Nhật để hiển thị.
   String getWordText(Map<String, dynamic> word) {
-  final kanji = word['kanji'] as List<dynamic>? ?? [];
-  final kana = word['kana'] as List<dynamic>? ?? [];
+    final kanji = word['kanji'] as List<dynamic>? ?? [];
+    final kana = word['kana'] as List<dynamic>? ?? [];
 
-  if (kanji.isNotEmpty) {
-    final first = kanji.first;
+    if (kanji.isNotEmpty) {
+      final first = kanji.first;
 
-    if (first is Map) {
-      return first['text']?.toString() ?? '';
+      if (first is Map) {
+        return first['text']?.toString() ?? '';
+      }
+
+      return first.toString();
     }
 
-    return first.toString();
-  }
+    if (kana.isNotEmpty) {
+      final first = kana.first;
 
-  if (kana.isNotEmpty) {
-    final first = kana.first;
+      if (first is Map) {
+        return first['text']?.toString() ?? '';
+      }
 
-    if (first is Map) {
-      return first['text']?.toString() ?? '';
+      return first.toString();
     }
 
-    return first.toString();
+    return '';
   }
-
-  return '';
-}
 
   // Lấy cách đọc.
   String getReading(Map<String, dynamic> word) {
-  final kana = word['kana'] as List<dynamic>? ?? [];
+    final kana = word['kana'] as List<dynamic>? ?? [];
 
-  if (kana.isNotEmpty) {
-    final first = kana.first;
+    if (kana.isNotEmpty) {
+      final first = kana.first;
 
-    if (first is Map) {
-      return first['text']?.toString() ?? '';
+      if (first is Map) {
+        return first['text']?.toString() ?? '';
+      }
+
+      return first.toString();
     }
 
-    return first.toString();
+    return '';
   }
-
-  return '';
-}
 
   // Lấy nghĩa tiếng Anh.
   String getMeaning(Map<String, dynamic> word) {
-  final meanings = word['meanings'] as List<dynamic>? ?? [];
+    final meanings = word['meanings'] as List<dynamic>? ?? [];
 
-  if (meanings.isEmpty) {
-    return 'No meaning available';
+    if (meanings.isEmpty) {
+      return 'No meaning available';
+    }
+
+    return meanings
+        .take(2)
+        .map((item) {
+          if (item is Map) {
+            return item['text']?.toString() ?? '';
+          }
+
+          return item.toString();
+        })
+        .where((text) => text.isNotEmpty)
+        .join(', ');
   }
-
-  return meanings
-      .take(2)
-      .map((item) {
-        if (item is Map) {
-          return item['text']?.toString() ?? '';
-        }
-
-        return item.toString();
-      })
-      .where((text) => text.isNotEmpty)
-      .join(', ');
-}
 
   // Tạo thẻ từ vựng có thể nhấn.
   Widget buildWordCard(Map<String, dynamic> word) {
@@ -149,9 +145,7 @@ class _VocabularySectionState extends State<VocabularySection> {
           decoration: BoxDecoration(
             color: const Color(0xFFF7F9FA),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: const Color(0xFFE8EEEE),
-            ),
+            border: Border.all(color: const Color(0xFFE8EEEE)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,10 +167,7 @@ class _VocabularySectionState extends State<VocabularySection> {
                 reading,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
 
               const SizedBox(height: 10),
@@ -204,10 +195,7 @@ class _VocabularySectionState extends State<VocabularySection> {
     return Container(
       width: double.infinity,
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 40,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -228,7 +216,7 @@ class _VocabularySectionState extends State<VocabularySection> {
                   ),
                   IconButton(
                     onPressed: isLoading ? null : loadRandomWords,
-                    tooltip: 'Đổi từ vựng',
+                    tooltip: widget.strings.changeVocabulary,
                     icon: const Icon(
                       Icons.refresh_rounded,
                       color: primaryColor,
@@ -243,9 +231,7 @@ class _VocabularySectionState extends State<VocabularySection> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(
-                      color: primaryColor,
-                    ),
+                    child: CircularProgressIndicator(color: primaryColor),
                   ),
                 )
               else if (errorMessage != null)
@@ -258,34 +244,29 @@ class _VocabularySectionState extends State<VocabularySection> {
                         color: Colors.grey,
                       ),
                       const SizedBox(height: 8),
-                      const Text('Không thể tải từ vựng.'),
+                      Text(widget.strings.vocabularyLoadError),
                       TextButton(
                         onPressed: loadRandomWords,
-                        child: const Text('Thử lại'),
+                        child: Text(widget.strings.retry),
                       ),
                     ],
                   ),
                 )
               else if (words.isEmpty)
-                const Center(
-                  child: Text('Chưa có từ vựng để hiển thị.'),
-                )
+                Center(child: Text(widget.strings.noVocabularyToDisplay))
               else
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: words.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
                     mainAxisExtent: 150,
                   ),
                   itemBuilder: (context, index) {
-                    final word = Map<String, dynamic>.from(
-                      words[index] as Map,
-                    );
+                    final word = Map<String, dynamic>.from(words[index] as Map);
 
                     return buildWordCard(word);
                   },

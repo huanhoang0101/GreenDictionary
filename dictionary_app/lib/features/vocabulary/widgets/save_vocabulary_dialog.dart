@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../services/vocabulary_group_service.dart';
@@ -9,10 +8,7 @@ import '../../../core/localization/app_strings.dart';
 class SaveVocabularyDialog extends StatefulWidget {
   final Map<String, dynamic> word;
 
-  const SaveVocabularyDialog({
-    super.key,
-    required this.word,
-  });
+  const SaveVocabularyDialog({super.key, required this.word});
 
   static Future<bool?> show(
     BuildContext context, {
@@ -25,12 +21,10 @@ class SaveVocabularyDialog extends StatefulWidget {
   }
 
   @override
-  State<SaveVocabularyDialog> createState() =>
-      _SaveVocabularyDialogState();
+  State<SaveVocabularyDialog> createState() => _SaveVocabularyDialogState();
 }
 
-class _SaveVocabularyDialogState
-    extends State<SaveVocabularyDialog> {
+class _SaveVocabularyDialogState extends State<SaveVocabularyDialog> {
   List<Map<String, dynamic>> groups = [];
 
   final Set<String> selectedGroupIds = {};
@@ -47,11 +41,9 @@ class _SaveVocabularyDialogState
 
   Future<void> loadGroups() async {
     try {
-      final groupsResult =
-          await VocabularyGroupService.getGroups();
+      final groupsResult = await VocabularyGroupService.getGroups();
 
-      final savedGroupIds =
-          await SavedVocabularyService.getSavedGroupIds(
+      final savedGroupIds = await SavedVocabularyService.getSavedGroupIds(
         wordId: widget.word['id'],
       );
 
@@ -66,13 +58,16 @@ class _SaveVocabularyDialogState
     } catch (error) {
       if (!mounted) return;
 
+      debugPrint('Load vocabulary groups error: $error');
+
       setState(() {
         isLoading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      final strings = AppStrings(appLanguage.value);
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.loadGroupsFailed)));
     }
   }
 
@@ -99,8 +94,7 @@ class _SaveVocabularyDialogState
               ),
               actions: [
                 TextButton(
-                  onPressed: () =>
-                      Navigator.pop(dialogContext),
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: Text(strings.cancel),
                 ),
                 FilledButton(
@@ -125,8 +119,7 @@ class _SaveVocabularyDialogState
     if (name == null || name.isEmpty) return;
 
     try {
-      final newGroup =
-          await VocabularyGroupService.createGroup(name: name);
+      final newGroup = await VocabularyGroupService.createGroup(name: name);
 
       if (!mounted) return;
 
@@ -139,9 +132,12 @@ class _SaveVocabularyDialogState
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      debugPrint('Create vocabulary group error: $error');
+
+      final strings = AppStrings(appLanguage.value);
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.createGroupFailed)));
     }
   }
 
@@ -201,19 +197,19 @@ class _SaveVocabularyDialogState
 
       Navigator.pop(context, true);
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
       if (!mounted) return;
+
+      debugPrint('Save vocabulary groups error: $error');
 
       setState(() {
         isSaving = false;
       });
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      final strings = AppStrings(appLanguage.value);
+
+      messenger.showSnackBar(SnackBar(content: Text(strings.saveGroupsFailed)));
     }
   }
 
@@ -241,9 +237,7 @@ class _SaveVocabularyDialogState
             child: isLoading
                 ? const SizedBox(
                     height: 100,
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -259,16 +253,12 @@ class _SaveVocabularyDialogState
                       const SizedBox(height: 16),
                       Text(
                         strings.selectGroupsToSaveVocabulary,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       if (groups.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 16,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(strings.noGroupsYet),
                         )
                       else
@@ -277,15 +267,13 @@ class _SaveVocabularyDialogState
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: groups.map((group) {
-                                final id =
-                                    group['id'].toString();
+                                final id = group['id'].toString();
 
                                 return CheckboxListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(group['name'] ?? ''),
                                   value: selectedGroupIds.contains(id),
-                                  activeColor:
-                                      const Color(0xFF35A995),
+                                  activeColor: const Color(0xFF35A995),
                                   controlAffinity:
                                       ListTileControlAffinity.leading,
                                   onChanged: isSaving
@@ -306,11 +294,8 @@ class _SaveVocabularyDialogState
                         ),
                       const SizedBox(height: 8),
                       TextButton.icon(
-                        onPressed:
-                            isSaving ? null : createNewGroup,
-                        icon: const Icon(
-                          Icons.create_new_folder_outlined,
-                        ),
+                        onPressed: isSaving ? null : createNewGroup,
+                        icon: const Icon(Icons.create_new_folder_outlined),
                         label: Text(strings.createNewGroup),
                       ),
                     ],
@@ -318,21 +303,16 @@ class _SaveVocabularyDialogState
           ),
           actions: [
             TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => Navigator.pop(context, false),
+              onPressed: isSaving ? null : () => Navigator.pop(context, false),
               child: Text(strings.close),
             ),
             FilledButton(
-              onPressed:
-                  isLoading || isSaving ? null : saveWord,
+              onPressed: isLoading || isSaving ? null : saveWord,
               child: isSaving
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(actionLabel(strings)),
             ),

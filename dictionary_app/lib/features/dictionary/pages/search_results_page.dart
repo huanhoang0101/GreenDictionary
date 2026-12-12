@@ -144,22 +144,11 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       builder: (context, language, child) {
         final strings = AppStrings(language);
 
-        String getLabel(String vi, String ja, String en) {
-          switch (language) {
-            case AppLanguage.vi:
-              return vi;
-            case AppLanguage.ja:
-              return ja;
-            case AppLanguage.en:
-              return en;
-          }
-        }
-
         return Scaffold(
           backgroundColor: const Color(0xFFF7F9FA),
           appBar: AppBar(
             title: Text(
-              '${isGrammar ? getLabel('Ngữ pháp', '文法', 'Grammar') : strings.dictionary}: ${widget.query}',
+              '${isGrammar ? strings.grammar : strings.dictionary}: ${widget.query}',
             ),
             backgroundColor: Colors.white,
             foregroundColor: const Color(0xFF263238),
@@ -168,7 +157,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
-              child: _buildBody(getLabel: getLabel),
+              child: _buildBody(strings: strings),
             ),
           ),
         );
@@ -176,9 +165,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     );
   }
 
-  Widget _buildBody({
-    required String Function(String, String, String) getLabel,
-  }) {
+  Widget _buildBody({required AppStrings strings}) {
     if (isLoading) {
       return Center(
         child: Column(
@@ -187,7 +174,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
             const CircularProgressIndicator(color: Color(0xFF35A995)),
             const SizedBox(height: 16),
             Text(
-              getLabel('Đang tìm kiếm...', '検索中...', 'Searching...'),
+              strings.searching,
               style: TextStyle(color: Colors.grey.shade600),
             ),
           ],
@@ -208,19 +195,9 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                 color: Colors.redAccent,
               ),
               const SizedBox(height: 12),
-              Text(
-                getLabel(
-                  'Đã xảy ra lỗi khi tìm kiếm.',
-                  '検索中にエラーが発生しました。',
-                  'An error occurred while searching.',
-                ),
-                textAlign: TextAlign.center,
-              ),
+              Text(strings.searchError, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: search,
-                child: Text(getLabel('Thử lại', '再試行', 'Try again')),
-              ),
+              ElevatedButton(onPressed: search, child: Text(strings.retry)),
             ],
           ),
         ),
@@ -231,15 +208,11 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       if (isGrammar) {
         return Column(
           children: [
-            _buildGrammarLevelFilter(getLabel: getLabel),
+            _buildGrammarLevelFilter(strings: strings),
             Expanded(
               child: Center(
                 child: Text(
-                  getLabel(
-                    'Không tìm thấy kết quả.',
-                    '検索結果が見つかりませんでした。',
-                    'No results found.',
-                  ),
+                  strings.noSearchResults,
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                 ),
               ),
@@ -250,11 +223,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
       return Center(
         child: Text(
-          getLabel(
-            'Không tìm thấy kết quả.',
-            '検索結果が見つかりませんでした。',
-            'No results found.',
-          ),
+          strings.noSearchResults,
           style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
         ),
       );
@@ -262,7 +231,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
     return Column(
       children: [
-        if (isGrammar) _buildGrammarLevelFilter(getLabel: getLabel),
+        if (isGrammar) _buildGrammarLevelFilter(strings: strings),
 
         Expanded(
           child: ListView.separated(
@@ -372,9 +341,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     );
   }
 
-  Widget _buildGrammarLevelFilter({
-    required String Function(String, String, String) getLabel,
-  }) {
+  Widget _buildGrammarLevelFilter({required AppStrings strings}) {
     const levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
     return Container(
@@ -385,11 +352,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            getLabel(
-              'Lọc theo cấp độ JLPT',
-              'JLPTレベルで絞り込む',
-              'Filter by JLPT level',
-            ),
+            strings.filterByJlpt,
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -401,10 +364,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildLevelChip(
-                label: getLabel('Tất cả', 'すべて', 'All'),
-                value: null,
-              ),
+              _buildLevelChip(label: strings.allLevels, value: null),
               ...levels.map(
                 (level) => _buildLevelChip(label: level, value: level),
               ),
