@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language.dart';
@@ -9,10 +8,7 @@ import '../../vocabulary/services/saved_vocabulary_service.dart';
 class SaveGrammarDialog extends StatefulWidget {
   final Map<String, dynamic> grammar;
 
-  const SaveGrammarDialog({
-    super.key,
-    required this.grammar,
-  });
+  const SaveGrammarDialog({super.key, required this.grammar});
 
   static Future<bool?> show(
     BuildContext context, {
@@ -77,11 +73,10 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
 
       final strings = AppStrings(appLanguage.value);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${strings.grammarSaveError}: $error'),
-        ),
-      );
+      debugPrint('Load grammar groups error: $error');
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.loadGroupsFailed)));
     }
   }
 
@@ -124,8 +119,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
     if (name == null || name.isEmpty) return;
 
     try {
-      final newGroup =
-          await VocabularyGroupService.createGroup(name: name);
+      final newGroup = await VocabularyGroupService.createGroup(name: name);
 
       if (!mounted) return;
 
@@ -138,9 +132,12 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      debugPrint('Create grammar group error: $error');
+
+      final strings = AppStrings(appLanguage.value);
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.createGroupFailed)));
     }
   }
 
@@ -167,9 +164,8 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
   }
 
   String grammarTitle(AppStrings strings) {
-  return widget.grammar['pattern']?.toString() ??
-      strings.grammarTitle;
-}
+    return widget.grammar['pattern']?.toString() ?? strings.grammarTitle;
+  }
 
   Future<void> saveGrammar(AppStrings strings) async {
     if (!hasChanges) {
@@ -204,19 +200,17 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
 
       Navigator.pop(context, true);
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
       if (!mounted) return;
+
+      debugPrint('Save grammar groups error: $error');
 
       setState(() {
         isSaving = false;
       });
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(strings.saveGroupsFailed)));
     }
   }
 
@@ -234,9 +228,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
             child: isLoading
                 ? const SizedBox(
                     height: 100,
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -260,16 +252,12 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
                       const SizedBox(height: 16),
                       Text(
                         strings.selectGroupsToSaveGrammar,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       if (groups.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 16,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(strings.noGroupsYet),
                         )
                       else
@@ -308,9 +296,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
                         onPressed: isSaving
                             ? null
                             : () => createNewGroup(strings),
-                        icon: const Icon(
-                          Icons.create_new_folder_outlined,
-                        ),
+                        icon: const Icon(Icons.create_new_folder_outlined),
                         label: Text(strings.createNewGroup),
                       ),
                     ],
@@ -318,9 +304,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
           ),
           actions: [
             TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => Navigator.pop(context, false),
+              onPressed: isSaving ? null : () => Navigator.pop(context, false),
               child: Text(strings.close),
             ),
             FilledButton(
@@ -331,9 +315,7 @@ class _SaveGrammarDialogState extends State<SaveGrammarDialog> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(actionLabel(strings)),
             ),

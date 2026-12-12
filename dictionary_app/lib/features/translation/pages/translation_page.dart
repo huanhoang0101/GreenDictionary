@@ -376,19 +376,18 @@ class _TranslationPageState extends State<TranslationPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!_hasText(_translation))
-            if (!_hasText(_translation))
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  strings.translationPlaceholder,
-                  style: const TextStyle(color: Colors.grey),
-                ),
-              )
-            else
-              SelectableText(
-                _translation,
-                style: const TextStyle(fontSize: 16, height: 1.7),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                strings.translationPlaceholder,
+                style: const TextStyle(color: Colors.grey),
               ),
+            )
+          else
+            SelectableText(
+              _translation,
+              style: const TextStyle(fontSize: 16, height: 1.7),
+            ),
 
           if (_hasText(_translatedRomaji)) ...[
             const Divider(height: 24),

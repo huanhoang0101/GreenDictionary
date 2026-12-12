@@ -133,9 +133,8 @@ class _DashboardPageState extends State<DashboardPage> {
                           children: [
                             _buildHeader(name, avatarUrl, strings),
                             const SizedBox(height: 32),
-
-                            const Text(
-                              'Tổng quan học tập',
+                            Text(
+                              strings.learningOverview,
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
@@ -177,13 +176,13 @@ class _DashboardPageState extends State<DashboardPage> {
                                         borderRadius: BorderRadius.circular(16),
                                         child: _StatCard(
                                           icon: Icons.bookmark_outline,
-                                          title: 'Từ vựng đã lưu',
+                                          title: strings.savedVocabulary,
                                           value: user == null
                                               ? '—'
                                               : '$_savedItemCount',
                                           subtitle: user == null
-                                              ? 'Đăng nhập để xem'
-                                              : 'từ vựng',
+                                              ? strings.loginToView
+                                              : strings.vocabularyUnit,
                                           color: const Color(0xFF35A995),
                                         ),
                                       ),
@@ -192,19 +191,19 @@ class _DashboardPageState extends State<DashboardPage> {
                                     _StatCard(
                                       icon:
                                           Icons.local_fire_department_outlined,
-                                      title: 'Chuỗi ngày học',
+                                      title: strings.studyStreak,
                                       value: user == null
                                           ? '—'
                                           : '$_studyStreak',
-                                      subtitle: 'ngày liên tiếp',
+                                      subtitle: strings.consecutiveDays,
                                       color: const Color(0xFFFFA726),
                                     ),
 
                                     _StatCard(
                                       icon: Icons.flag_outlined,
-                                      title: 'Tiến độ JLPT',
+                                      title: strings.jlptProgress,
                                       value: '—',
-                                      subtitle: 'đã hoàn thành',
+                                      subtitle: strings.completed,
                                       color: const Color(0xFF5C6BC0),
                                     ),
                                   ],
@@ -214,8 +213,8 @@ class _DashboardPageState extends State<DashboardPage> {
 
                             const SizedBox(height: 36),
 
-                            const Text(
-                              'Công cụ học tập',
+                            Text(
+                              strings.learningTools,
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
@@ -240,7 +239,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                   children: [
                                     _FeatureCard(
                                       icon: Icons.menu_book_rounded,
-                                      title: 'Từ điển',
+                                      title: strings.dictionaryFeature,
                                       onTap: () => _showComingSoon(
                                         strings.dictionary,
                                         strings,
@@ -248,7 +247,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                     ),
                                     _FeatureCard(
                                       icon: Icons.translate_rounded,
-                                      title: 'Kanji',
+                                      title: strings.kanji,
                                       onTap: () => _showComingSoon(
                                         strings.kanji,
                                         strings,
@@ -256,12 +255,12 @@ class _DashboardPageState extends State<DashboardPage> {
                                     ),
                                     _FeatureCard(
                                       icon: Icons.edit_note_rounded,
-                                      title: 'Ngữ pháp',
+                                      title: strings.grammar,
                                       onTap: () => widget.onNavigate?.call(2),
                                     ),
                                     _FeatureCard(
                                       icon: Icons.style_outlined,
-                                      title: 'Flashcard',
+                                      title: strings.flashcardFeature,
                                       onTap: () => _showComingSoon(
                                         strings.flashcardFeature,
                                         strings,
@@ -289,12 +288,14 @@ class _DashboardPageState extends State<DashboardPage> {
                                     color: Color(0xFF35A995),
                                   ),
                                 ),
-                                title: const Text(
-                                  'Thông tin tài khoản',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                title: Text(
+                                  strings.accountInformation,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                                subtitle: const Text(
-                                  'Quản lý tên, ảnh đại diện và thông tin cá nhân',
+                                subtitle: Text(
+                                  strings.manageAccountDescription,
                                 ),
                                 trailing: const Icon(Icons.chevron_right),
                                 onTap: () {

@@ -461,7 +461,7 @@ class AppStrings {
 
   String get allLevels => _get('Tất cả', 'すべて', 'All');
 
-    // Flashcard Result Page
+  // Flashcard Result Page
   String get flashcardResultTitle =>
       _get('Kết quả ôn tập', '復習結果', 'Review Results');
 
@@ -471,17 +471,14 @@ class AppStrings {
   String get reviewedCards =>
       _get('Bạn đã ôn tập', '復習したカード数：', 'You reviewed');
 
-  String get yourResult =>
-      _get('Kết quả của bạn', 'あなたの結果', 'Your Results');
+  String get yourResult => _get('Kết quả của bạn', 'あなたの結果', 'Your Results');
 
-  String get notRemembered =>
-      _get('Chưa thuộc', 'まだ覚えていない', 'Not Remembered');
+  String get notRemembered => _get('Chưa thuộc', 'まだ覚えていない', 'Not Remembered');
 
   String get rememberedVaguely =>
       _get('Thuộc lơ mơ', '少し覚えている', 'Remembered Vaguely');
 
-  String get remembered =>
-      _get('Đã thuộc', '覚えた', 'Remembered');
+  String get remembered => _get('Đã thuộc', '覚えた', 'Remembered');
 
   String get cardsUnit => _get('thẻ', '枚', 'cards');
 
@@ -590,15 +587,26 @@ class AppStrings {
 
   // Lookup history
 
-  String get retry =>
-      _get('Thử lại', '再試行', 'Retry');
+  String get retry => _get('Thử lại', '再試行', 'Retry');
 
   // Save Vocabulary Dialog
-  String get manageVocabularyGroups => _get(
-    'Quản lý nhóm từ vựng',
-    '単語グループを管理',
-    'Manage Vocabulary Groups',
+  // Vocabulary Section
+  String get changeVocabulary =>
+      _get('Đổi từ vựng', '単語を変更', 'Change vocabulary');
+
+  String get vocabularyLoadError => _get(
+    'Không thể tải từ vựng.',
+    '単語を読み込めません。',
+    'Could not load vocabulary.',
   );
+
+  String get noVocabularyToDisplay => _get(
+    'Chưa có từ vựng để hiển thị.',
+    '表示できる単語がありません。',
+    'No vocabulary to display.',
+  );
+  String get manageVocabularyGroups =>
+      _get('Quản lý nhóm từ vựng', '単語グループを管理', 'Manage Vocabulary Groups');
 
   String get selectGroupsToSaveVocabulary => _get(
     'Chọn nhóm muốn lưu từ:',
@@ -643,20 +651,12 @@ class AppStrings {
     'No flashcards to review.',
   );
 
-  String get noGrammarPattern => _get(
-    'Không có mẫu ngữ pháp',
-    '文法パターンがありません',
-    'No grammar pattern',
-  );
+  String get noGrammarPattern =>
+      _get('Không có mẫu ngữ pháp', '文法パターンがありません', 'No grammar pattern');
 
-  String get noWord => _get(
-    'Không có từ',
-    '単語がありません',
-    'No word available',
-  );
+  String get noWord => _get('Không có từ', '単語がありません', 'No word available');
 
-  String get grammarFormationLabel =>
-      _get('Cấu trúc:', '接続・形：', 'Formation:');
+  String get grammarFormationLabel => _get('Cấu trúc:', '接続・形：', 'Formation:');
 
   String get cardMeaning => _get('Ý nghĩa', '意味', 'Meaning');
 
@@ -666,38 +666,34 @@ class AppStrings {
   String get tapToSeeFront =>
       _get('Chạm để xem mặt trước', 'タップして表面を見る', 'Tap to see the front');
 
-  String get tapToSeeMeaning =>
-      _get('Chạm vào thẻ để xem nghĩa', 'タップして意味を見る', 'Tap the card to see the meaning');
+  String get tapToSeeMeaning => _get(
+    'Chạm vào thẻ để xem nghĩa',
+    'タップして意味を見る',
+    'Tap the card to see the meaning',
+  );
 
   String get goBack => _get('Quay lại', '戻る', 'Back');
 
-  String get howWellRemember =>
-      _get('Bạn nhớ được thẻ này đến mức nào?',
-          'このカードをどのくらい覚えていますか？',
-          'How well do you remember this card?');
-
+  String get howWellRemember => _get(
+    'Bạn nhớ được thẻ này đến mức nào?',
+    'このカードをどのくらい覚えていますか？',
+    'How well do you remember this card?',
+  );
 
   // Translation Page
-  String get autoDetect =>
-      _get('Tự động nhận diện', '自動検出', 'Auto Detect');
+  String get autoDetect => _get('Tự động nhận diện', '自動検出', 'Auto Detect');
 
-  String get unknownLanguage =>
-      _get('Không xác định', '不明', 'Unknown');
+  String get unknownLanguage => _get('Không xác định', '不明', 'Unknown');
 
-  String get vietnamese =>
-      _get('Tiếng Việt', 'ベトナム語', 'Vietnamese');
+  String get vietnamese => _get('Tiếng Việt', 'ベトナム語', 'Vietnamese');
 
-  String get english =>
-      _get('Tiếng Anh', '英語', 'English');
+  String get english => _get('Tiếng Anh', '英語', 'English');
 
-  String get originalText =>
-      _get('Văn bản gốc', '原文', 'Original Text');
+  String get originalText => _get('Văn bản gốc', '原文', 'Original Text');
 
-  String get translatedText =>
-      _get('Bản dịch', '翻訳', 'Translation');
+  String get translatedText => _get('Bản dịch', '翻訳', 'Translation');
 
-  String get detectedLanguage =>
-      _get('Đã nhận diện:', '検出された言語：', 'Detected:');
+  String get detectedLanguage => _get('Đã nhận diện:', '検出された言語：', 'Detected:');
 
   String get enterTextToTranslate => _get(
     'Nhập văn bản cần dịch...',
@@ -705,8 +701,7 @@ class AppStrings {
     'Enter text to translate...',
   );
 
-  String get translateText =>
-      _get('Dịch văn bản', '翻訳する', 'Translate Text');
+  String get translateText => _get('Dịch văn bản', '翻訳する', 'Translate Text');
 
   String get translationPlaceholder => _get(
     'Bản dịch sẽ xuất hiện ở đây...',
@@ -752,6 +747,38 @@ class AppStrings {
   String get translating =>
       _get('Đang dịch văn bản...', '翻訳中...', 'Translating...');
 
+  //Search
+  String get searching => _get('Đang tìm kiếm...', '検索中...', 'Searching...');
+
+  String get searchError => _get(
+    'Đã xảy ra lỗi khi tìm kiếm.',
+    '検索中にエラーが発生しました。',
+    'An error occurred while searching.',
+  );
+
+  String get noSearchResults =>
+      _get('Không tìm thấy kết quả.', '検索結果が見つかりませんでした。', 'No results found.');
+
+  String get filterByJlpt =>
+      _get('Lọc theo cấp độ JLPT', 'JLPTレベルで絞り込む', 'Filter by JLPT level');
+
+      String get loadGroupsFailed => _get(
+  'Không thể tải danh sách nhóm. Vui lòng thử lại.',
+  'グループ一覧を読み込めませんでした。もう一度お試しください。',
+  'Could not load groups. Please try again.',
+);
+
+String get createGroupFailed => _get(
+  'Không thể tạo nhóm. Vui lòng thử lại.',
+  'グループを作成できませんでした。もう一度お試しください。',
+  'Could not create the group. Please try again.',
+);
+
+String get saveGroupsFailed => _get(
+  'Không thể lưu thay đổi. Vui lòng thử lại.',
+  '変更を保存できませんでした。もう一度お試しください。',
+  'Could not save changes. Please try again.',
+);
 
   String _get(String vi, String ja, String en) {
     switch (language) {
