@@ -1,11 +1,12 @@
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/config/api_config.dart';
+
 class ExampleSentenceService {
-  // Flutter Web / Chrome: localhost.
-  // Android Emulator: change to http://10.0.2.2:3000.
-  static const String baseUrl = 'http://localhost:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   Future<List<Map<String, dynamic>>> searchExamples({
     required String query,

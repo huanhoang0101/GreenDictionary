@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../services/dictionary_service.dart';
@@ -43,7 +44,6 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   @override
   void initState() {
     super.initState();
-
     _selectedLevel = widget.level;
     search();
   }
@@ -144,34 +144,54 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       builder: (context, language, child) {
         final strings = AppStrings(language);
 
-        return Scaffold(
-          backgroundColor: const Color(0xFFF7F9FA),
-          appBar: AppBar(
-            title: Text(
-              '${isGrammar ? strings.grammar : strings.dictionary}: ${widget.query}',
-            ),
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF263238),
-            elevation: 0,
-          ),
-          body: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: _buildBody(strings: strings),
-            ),
-          ),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isMobile = constraints.maxWidth < 600;
+
+            return Scaffold(
+              backgroundColor: const Color(0xFFF7FAF9),
+              appBar: AppBar(
+                title: Text(
+                  '${isGrammar ? strings.grammar : strings.dictionary}: ${widget.query}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isMobile ? 17 : 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF263238),
+                elevation: 0,
+              ),
+              body: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: _buildBody(
+                    strings: strings,
+                    isMobile: isMobile,
+                  ),
+                ),
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildBody({required AppStrings strings}) {
+  Widget _buildBody({
+    required AppStrings strings,
+    required bool isMobile,
+  }) {
     if (isLoading) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: Color(0xFF35A995)),
+            const CircularProgressIndicator(
+              color: Color(0xFF35A995),
+            ),
             const SizedBox(height: 16),
             Text(
               strings.searching,
@@ -195,9 +215,15 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                 color: Colors.redAccent,
               ),
               const SizedBox(height: 12),
-              Text(strings.searchError, textAlign: TextAlign.center),
+              Text(
+                strings.searchError,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
-              ElevatedButton(onPressed: search, child: Text(strings.retry)),
+              ElevatedButton(
+                onPressed: search,
+                child: Text(strings.retry),
+              ),
             ],
           ),
         ),
@@ -205,54 +231,59 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     }
 
     if (results.isEmpty) {
-      if (isGrammar) {
-        return Column(
-          children: [
-            _buildGrammarLevelFilter(strings: strings),
-            Expanded(
-              child: Center(
+      return Column(
+        children: [
+          if (isGrammar) _buildGrammarLevelFilter(strings: strings),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
                 child: Text(
                   strings.noSearchResults,
-                  style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey.shade600,
+                  ),
                 ),
               ),
             ),
-          ],
-        );
-      }
-
-      return Center(
-        child: Text(
-          strings.noSearchResults,
-          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
-        ),
+          ),
+        ],
       );
     }
 
     return Column(
       children: [
         if (isGrammar) _buildGrammarLevelFilter(strings: strings),
-
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 12 : 24,
+              vertical: isMobile ? 14 : 22,
+            ),
             itemCount: results.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => SizedBox(
+              height: isMobile ? 9 : 13,
+            ),
             itemBuilder: (context, index) {
               final item = Map<String, dynamic>.from(results[index]);
 
               return isGrammar
-                  ? _buildGrammarCard(item)
-                  : _buildVocabularyCard(item);
+                  ? _buildGrammarCard(item, isMobile)
+                  : _buildVocabularyCard(item, isMobile);
             },
           ),
         ),
-        if (isGrammar && total > limit) _buildPagination(),
+        if (isGrammar && total > limit) _buildPagination(isMobile),
       ],
     );
   }
 
-  Widget _buildVocabularyCard(Map<String, dynamic> word) {
+  Widget _buildVocabularyCard(
+    Map<String, dynamic> word,
+    bool isMobile,
+  ) {
     final kanji = (word['kanji'] as List?) ?? [];
     final kana = (word['kana'] as List?) ?? [];
     final meanings = (word['meanings'] as List?) ?? [];
@@ -260,17 +291,24 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     final displayWord = kanji.isNotEmpty
         ? kanji.first.toString()
         : kana.isNotEmpty
-        ? kana.first.toString()
-        : '';
+            ? kana.first.toString()
+            : '';
 
     return _resultCard(
       title: displayWord,
-      subtitle: '${kana.join(', ')}\n${meanings.take(3).join(', ')}',
+      subtitle: [
+        if (kana.isNotEmpty) kana.join(', '),
+        if (meanings.isNotEmpty) meanings.take(3).join(', '),
+      ].join('\n'),
+      isMobile: isMobile,
       onTap: () => _openDetail(word),
     );
   }
 
-  Widget _buildGrammarCard(Map<String, dynamic> grammar) {
+  Widget _buildGrammarCard(
+    Map<String, dynamic> grammar,
+    bool isMobile,
+  ) {
     final pattern = grammar['pattern']?.toString() ?? '';
     final reading = grammar['reading']?.toString() ?? '';
     final meaning = grammar['meaning']?.toString() ?? '';
@@ -278,8 +316,12 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
     return _resultCard(
       title: pattern,
-      subtitle: [if (reading.isNotEmpty) reading, meaning].join('\n'),
+      subtitle: [
+        if (reading.isNotEmpty) reading,
+        if (meaning.isNotEmpty) meaning,
+      ].join('\n'),
       level: level,
+      isMobile: isMobile,
       onTap: () => _openDetail(grammar),
     );
   }
@@ -288,65 +330,105 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    required bool isMobile,
     String? level,
   }) {
-    return Card(
-      elevation: 0,
+    return Material(
       color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF263238),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: EdgeInsets.all(isMobile ? 15 : 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFE5ECEA),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: isMobile ? 21 : 25,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF263238),
+                          ),
+                        ),
+                        if (level != null && level.isNotEmpty)
+                          _levelBadge(level),
+                      ],
+                    ),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        subtitle,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isMobile ? 13 : 14,
+                          height: 1.5,
+                          color: const Color(0xFF64747A),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-            if (level != null) _levelBadge(level),
-          ],
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFF35A995),
+                size: 26,
+              ),
+            ],
+          ),
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(subtitle),
-        ),
-        trailing: const Icon(Icons.chevron_right, color: Color(0xFF35A995)),
-        onTap: onTap,
       ),
     );
   }
 
   Widget _levelBadge(String level) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 5,
+      ),
       decoration: BoxDecoration(
-        color: const Color(0xFF35A995).withValues(alpha: 0.12),
+        color: const Color(0xFFE5F4F1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         level,
         style: const TextStyle(
-          color: Color(0xFF35A995),
+          fontSize: 12,
+          color: Color(0xFF168F7B),
           fontWeight: FontWeight.bold,
         ),
       ),
     );
   }
 
-  Widget _buildGrammarLevelFilter({required AppStrings strings}) {
+  Widget _buildGrammarLevelFilter({
+    required AppStrings strings,
+  }) {
     const levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       color: Colors.white,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,9 +446,15 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildLevelChip(label: strings.allLevels, value: null),
+              _buildLevelChip(
+                label: strings.allLevels,
+                value: null,
+              ),
               ...levels.map(
-                (level) => _buildLevelChip(label: level, value: level),
+                (level) => _buildLevelChip(
+                  label: level,
+                  value: level,
+                ),
               ),
             ],
           ),
@@ -375,7 +463,10 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     );
   }
 
-  Widget _buildLevelChip({required String label, required String? value}) {
+  Widget _buildLevelChip({
+    required String label,
+    required String? value,
+  }) {
     final selected = _selectedLevel == value;
 
     return ChoiceChip(
@@ -389,30 +480,42 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF35A995) : Colors.grey.shade300,
+        color: selected
+            ? const Color(0xFF35A995)
+            : Colors.grey.shade300,
       ),
     );
   }
 
-  Widget _buildPagination() {
+  Widget _buildPagination(bool isMobile) {
     final start = offset + 1;
     final end = (offset + results.length).clamp(0, total);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(
+        bottom: isMobile ? 10 : 16,
+        top: 6,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            onPressed: offset > 0 && !isLoading ? _previousPage : null,
+            onPressed: offset > 0 && !isLoading
+                ? _previousPage
+                : null,
             icon: const Icon(Icons.chevron_left),
           ),
           Text(
             '$start–$end / $total',
-            style: const TextStyle(color: Colors.black54),
+            style: const TextStyle(
+              color: Colors.black54,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           IconButton(
-            onPressed: offset + limit < total && !isLoading ? _nextPage : null,
+            onPressed: offset + limit < total && !isLoading
+                ? _nextPage
+                : null,
             icon: const Icon(Icons.chevron_right),
           ),
         ],

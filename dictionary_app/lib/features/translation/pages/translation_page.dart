@@ -411,41 +411,36 @@ class _TranslationPageState extends State<TranslationPage> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Giữ hai panel trên cùng một hàng.
-        // Màn hình hẹp sẽ cuộn ngang thay vì xếp dọc.
-        final contentWidth = constraints.maxWidth < 760
-            ? 760.0
-            : constraints.maxWidth;
+        final isMobile = constraints.maxWidth < 760;
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                strings.translationPageTitle,
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
+          padding: EdgeInsets.all(isMobile ? 12 : 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1200),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.translationPageTitle,
+                    style: TextStyle(
+                      fontSize: isMobile ? 22 : 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    strings.translationPageDescription,
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                  const SizedBox(height: 24),
 
-              const SizedBox(height: 6),
+                  if (isMobile) ...[
+                    _buildOriginalPanel(),
 
-              Text(
-                strings.translationPageDescription,
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
+                    const SizedBox(height: 12),
 
-              const SizedBox(height: 24),
-
-              SizedBox(
-                width: contentWidth,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Khung văn bản gốc.
-                    Expanded(child: _buildOriginalPanel()),
-
-                    // Nút đổi ngôn ngữ ở giữa hai khung.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    Center(
                       child: Tooltip(
                         message: strings.changeLanguage,
                         child: Material(
@@ -454,12 +449,12 @@ class _TranslationPageState extends State<TranslationPage> {
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: _isLoading ? null : _swapLanguages,
-                            child: SizedBox(
+                            child: const SizedBox(
                               width: 44,
                               height: 44,
                               child: Icon(
-                                Icons.swap_horiz_rounded,
-                                color: const Color(0xFF263B3A),
+                                Icons.swap_vert_rounded,
+                                color: Color(0xFF263B3A),
                                 size: 24,
                               ),
                             ),
@@ -468,51 +463,74 @@ class _TranslationPageState extends State<TranslationPage> {
                       ),
                     ),
 
-                    // Khung bản dịch.
-                    Expanded(child: _buildTranslationPanel()),
-                  ],
-                ),
-              ),
+                    const SizedBox(height: 12),
 
-              const SizedBox(height: 16),
-
-              // Thông báo lỗi.
-              if (_hasText(_error))
-                Container(
-                  width: contentWidth,
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    _error,
-                    style: const TextStyle(color: Colors.red),
-                  ),
-                ),
-
-              // Trạng thái đang dịch.
-              if (_isLoading)
-                SizedBox(
-                  width: contentWidth,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    _buildTranslationPanel(),
+                  ] else ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                        Expanded(child: _buildOriginalPanel()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Tooltip(
+                            message: strings.changeLanguage,
+                            child: Material(
+                              color: const Color(0xFF79C6B6),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: _isLoading ? null : _swapLanguages,
+                                child: const SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(
+                                    Icons.swap_horiz_rounded,
+                                    color: Color(0xFF263B3A),
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                        SizedBox(width: 10),
-                        Text(strings.translating),
+                        Expanded(child: _buildTranslationPanel()),
                       ],
                     ),
-                  ),
-                ),
-            ],
+                  ],
+
+                  const SizedBox(height: 16),
+
+                  if (_hasText(_error))
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        _error,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+
+                  if (_isLoading)
+                    const SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+
+                  if (_isLoading) Center(child: Text(strings.translating)),
+                ],
+              ),
+            ),
           ),
         );
       },

@@ -163,42 +163,51 @@ class _GrammarPageState extends State<GrammarPage> {
           },
           child: Container(
             color: backgroundColor,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.grammarSearchTitle,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: darkColor,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        strings.grammarSearchDescription,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: Colors.black54,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      _buildSearchBox(strings),
-                      if (_showSuggestions) ...[
-                        const SizedBox(height: 8),
-                        _buildSuggestions(strings),
-                      ],
-                      const SizedBox(height: 24),
-                      _buildLevelSelector(strings),
-                    ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isMobile = constraints.maxWidth < 600;
+
+                return SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 12 : 24,
+                    vertical: isMobile ? 20 : 32,
                   ),
-                ),
-              ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1000),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.grammarSearchTitle,
+                            style: TextStyle(
+                              fontSize: isMobile ? 23 : 28,
+                              fontWeight: FontWeight.bold,
+                              color: darkColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            strings.grammarSearchDescription,
+                            style: TextStyle(
+                              fontSize: isMobile ? 14 : 15,
+                              color: Colors.black54,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildSearchBox(strings),
+                          if (_showSuggestions) ...[
+                            const SizedBox(height: 8),
+                            _buildSuggestions(strings),
+                          ],
+                          const SizedBox(height: 24),
+                          _buildLevelSelector(strings),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         );
@@ -207,43 +216,45 @@ class _GrammarPageState extends State<GrammarPage> {
   }
 
   Widget _buildSearchBox(AppStrings strings) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 8),
-          const Icon(Icons.search, color: primaryColor),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              textInputAction: TextInputAction.search,
-              onChanged: _onQueryChanged,
-              onSubmitted: (_) => _search(),
-              decoration: InputDecoration(
-                hintText: strings.grammarSearchHint,
-                border: InputBorder.none,
-                isDense: true,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 600;
+
+        final searchInput = Row(
+          children: [
+            const SizedBox(width: 8),
+            const Icon(Icons.search, color: primaryColor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                textInputAction: TextInputAction.search,
+                onChanged: _onQueryChanged,
+                onSubmitted: (_) => _search(),
+                decoration: InputDecoration(
+                  hintText: strings.grammarSearchHint,
+                  border: InputBorder.none,
+                  isDense: true,
+                ),
               ),
             ),
-          ),
-          if (_searchController.text.isNotEmpty)
-            IconButton(
-              tooltip: strings.clear,
-              onPressed: () {
-                _searchController.clear();
-                _onQueryChanged('');
-              },
-              icon: const Icon(Icons.close, color: Colors.grey),
-            ),
-          const SizedBox(width: 4),
-          ElevatedButton(
+            if (_searchController.text.isNotEmpty)
+              IconButton(
+                tooltip: strings.clear,
+                onPressed: () {
+                  _searchController.clear();
+                  _onQueryChanged('');
+                  setState(() {});
+                },
+                icon: const Icon(Icons.close, color: Colors.grey),
+              ),
+          ],
+        );
+
+        final searchButton = SizedBox(
+          width: isMobile ? double.infinity : null,
+          child: ElevatedButton(
             onPressed: _search,
             style: ElevatedButton.styleFrom(
               backgroundColor: primaryColor,
@@ -256,8 +267,32 @@ class _GrammarPageState extends State<GrammarPage> {
             ),
             child: Text(strings.search),
           ),
-        ],
-      ),
+        );
+
+        return Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: isMobile
+              ? Column(
+                  children: [
+                    searchInput,
+                    const SizedBox(height: 8),
+                    searchButton,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: searchInput),
+                    const SizedBox(width: 8),
+                    searchButton,
+                  ],
+                ),
+        );
+      },
     );
   }
 

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,8 +32,9 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
 
     loadData();
 
-    _authSubscription =
-        Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      data,
+    ) {
       final event = data.event;
 
       if (event == AuthChangeEvent.signedIn ||
@@ -92,15 +92,13 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
         isLoading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
   int getGroupItemCount(Map<String, dynamic> group) {
-    final relations =
-        group['vocabulary_group_words'] as List<dynamic>? ?? [];
+    final relations = group['vocabulary_group_words'] as List<dynamic>? ?? [];
 
     if (relations.isEmpty) return 0;
 
@@ -181,9 +179,9 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   }
                 } catch (error) {
                   if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      SnackBar(content: Text(error.toString())),
-                    );
+                    ScaffoldMessenger.of(
+                      dialogContext,
+                    ).showSnackBar(SnackBar(content: Text(error.toString())));
                   }
                 }
               },
@@ -217,9 +215,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
           content: TextField(
             controller: nameController,
             autofocus: true,
-            decoration: InputDecoration(
-              labelText: strings.newGroupName,
-            ),
+            decoration: InputDecoration(labelText: strings.newGroupName),
           ),
           actions: [
             TextButton(
@@ -248,9 +244,9 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                   }
                 } catch (error) {
                   if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      SnackBar(content: Text(error.toString())),
-                    );
+                    ScaffoldMessenger.of(
+                      dialogContext,
+                    ).showSnackBar(SnackBar(content: Text(error.toString())));
                   }
                 }
               },
@@ -277,9 +273,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(strings.deleteGroupQuestion),
-        content: Text(
-          '${strings.confirmDeleteGroup} "$groupName"?',
-        ),
+        content: Text('${strings.confirmDeleteGroup} "$groupName"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -301,19 +295,14 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
-  Widget buildGroupCard(
-    Map<String, dynamic> group,
-    AppStrings strings,
-  ) {
+  Widget buildGroupCard(Map<String, dynamic> group, AppStrings strings) {
     final groupId = group['id'].toString();
-    final groupName =
-        group['name']?.toString() ?? strings.groupNotNamed;
+    final groupName = group['name']?.toString() ?? strings.groupNotNamed;
     final itemCount = getGroupItemCount(group);
 
     final updatedAt = group['updated_at'] ?? group['created_at'];
@@ -333,10 +322,8 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => VocabularyWordsPage(
-                groupId: groupId,
-                title: groupName,
-              ),
+              builder: (context) =>
+                  VocabularyWordsPage(groupId: groupId, title: groupName),
             ),
           ).then((_) => loadData());
         },
@@ -368,17 +355,9 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                     tooltip: strings.options,
                     onSelected: (value) {
                       if (value == 'rename') {
-                        showRenameGroupDialog(
-                          groupId,
-                          groupName,
-                          strings,
-                        );
+                        showRenameGroupDialog(groupId, groupName, strings);
                       } else if (value == 'delete') {
-                        deleteGroup(
-                          groupId,
-                          groupName,
-                          strings,
-                        );
+                        deleteGroup(groupId, groupName, strings);
                       }
                     },
                     itemBuilder: (context) => [
@@ -426,11 +405,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                 ),
               ),
               const Spacer(),
-              const Divider(
-                height: 14,
-                thickness: 1,
-                color: Color(0xFFEEF1F1),
-              ),
+              const Divider(height: 14, thickness: 1, color: Color(0xFFEEF1F1)),
               Row(
                 children: [
                   Expanded(
@@ -501,16 +476,11 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                         child: ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: Color(0xFFE0F2EE),
-                            child: Icon(
-                              Icons.bookmark,
-                              color: primaryColor,
-                            ),
+                            child: Icon(Icons.bookmark, color: primaryColor),
                           ),
                           title: Text(
                             strings.allSavedItems,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Text(
                             '$savedWordCount ${strings.saveCount}',
@@ -520,8 +490,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    VocabularyWordsPage(
+                                builder: (context) => VocabularyWordsPage(
                                   title: strings.allSavedItems,
                                 ),
                               ),
@@ -541,8 +510,7 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                             ),
                           ),
                           TextButton.icon(
-                            onPressed: () =>
-                                showCreateGroupDialog(strings),
+                            onPressed: () => showCreateGroupDialog(strings),
                             icon: const Icon(Icons.add),
                             label: Text(strings.createGroup),
                           ),
@@ -569,21 +537,32 @@ class _VocabularyGroupsPageState extends State<VocabularyGroupsPage> {
                           ),
                         )
                       else
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: groups.length,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 16,
-                            mainAxisExtent: 150,
-                          ),
-                          itemBuilder: (context, index) {
-                            return buildGroupCard(
-                              groups[index],
-                              strings,
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final width = constraints.maxWidth;
+
+                            final crossAxisCount = width >= 1000
+                                ? 4
+                                : width >= 650
+                                ? 3
+                                : width >= 380
+                                ? 2
+                                : 1;
+
+                            return GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: groups.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                    mainAxisExtent: 150,
+                                  ),
+                              itemBuilder: (context, index) {
+                                return buildGroupCard(groups[index], strings);
+                              },
                             );
                           },
                         ),

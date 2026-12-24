@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../../../core/config/api_config.dart';
 
 class DictionaryService {
-  static const String baseUrl = 'http://localhost:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   // Tìm kiếm từ vựng
   Future<List<dynamic>> search(String query) async {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -16,8 +15,12 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: dotenv.env['USERNAME']); //Fast Login: 出来たら直します
-  final _passwordController = TextEditingController(text: dotenv.env['PASSWORD']);
+  final _emailController = TextEditingController(
+    text: dotenv.env['USERNAME'],
+  ); //Fast Login: 出来たら直します
+  final _passwordController = TextEditingController(
+    text: dotenv.env['PASSWORD'],
+  );
 
   bool _loading = false;
   bool _obscurePassword = true;
@@ -44,17 +47,16 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.loginSuccess)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.loginSuccess)));
 
       Navigator.pop(context, true);
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_getErrorMessage(error, strings))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_getErrorMessage(error, strings))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -87,7 +89,9 @@ class _LoginPageState extends State<LoginPage> {
           ),
           body: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(
+                MediaQuery.of(context).size.width < 600 ? 12 : 24,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Card(
@@ -97,7 +101,9 @@ class _LoginPageState extends State<LoginPage> {
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(28),
+                    padding: EdgeInsets.all(
+                      MediaQuery.of(context).size.width < 600 ? 20 : 28,
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -122,16 +128,14 @@ class _LoginPageState extends State<LoginPage> {
                           Text(
                             strings.loginSubtitle,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.grey,
-                            ),
+                            style: const TextStyle(color: Colors.grey),
                           ),
                           const SizedBox(height: 30),
 
                           Text(strings.email),
                           const SizedBox(height: 8),
                           TextFormField(
-                            controller: _emailController, 
+                            controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
                               hintText: 'example@email.com',
@@ -215,8 +219,7 @@ class _LoginPageState extends State<LoginPage> {
                                   Navigator.pushReplacement(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          const RegisterPage(),
+                                      builder: (_) => const RegisterPage(),
                                     ),
                                   );
                                 },

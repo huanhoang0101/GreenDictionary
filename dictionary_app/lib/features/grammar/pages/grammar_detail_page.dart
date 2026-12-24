@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../services/grammar_service.dart';
@@ -67,9 +66,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child: CircularProgressIndicator(
-                    color: _primaryColor,
-                  ),
+                  child: CircularProgressIndicator(color: _primaryColor),
                 );
               }
 
@@ -86,49 +83,51 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
               }
 
               if (!snapshot.hasData) {
-                return Center(
-                  child: Text(strings.grammarNotFound),
-                );
+                return Center(child: Text(strings.grammarNotFound));
               }
 
               final grammar = snapshot.data!;
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 850),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _saveGrammar(grammar),
-                            icon: const Icon(
-                              Icons.bookmark_add_outlined,
-                            ),
-                            label: Text(strings.grammarSaveToGroup),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _primaryColor,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 13,
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.all(isMobile ? 12 : 24),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 850),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _saveGrammar(grammar),
+                                icon: const Icon(Icons.bookmark_add_outlined),
+                                label: Text(strings.grammarSaveToGroup),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _primaryColor,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 13,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
                             ),
-                          ),
+                            const SizedBox(height: 20),
+                            _buildDetailContent(grammar, strings),
+                          ],
                         ),
-                        const SizedBox(height: 20),
-                        _buildDetailContent(grammar, strings),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               );
             },
           ),
@@ -137,10 +136,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
     );
   }
 
-  Widget _buildDetailContent(
-    Map<String, dynamic> grammar,
-    AppStrings strings,
-  ) {
+  Widget _buildDetailContent(Map<String, dynamic> grammar, AppStrings strings) {
     final pattern = grammar['pattern']?.toString() ?? '';
     final reading = grammar['reading']?.toString() ?? '';
     final romaji = grammar['romaji']?.toString() ?? '';
@@ -169,31 +165,19 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
         ),
         if (reading.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
-            reading,
-            style: const TextStyle(fontSize: 17),
-          ),
+          Text(reading, style: const TextStyle(fontSize: 17)),
         ],
         if (romaji.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            romaji,
-            style: const TextStyle(color: Colors.black54),
-          ),
+          Text(romaji, style: const TextStyle(color: Colors.black54)),
         ],
         const SizedBox(height: 24),
 
         _section(strings.grammarMeaning, meaning),
         _section(strings.grammarFormation, formation),
-        _section(
-          strings.grammarExamples,
-          _formatValue(grammar['examples']),
-        ),
+        _section(strings.grammarExamples, _formatValue(grammar['examples'])),
         _section(strings.grammarNotes, notes),
-        _section(
-          strings.grammarTags,
-          _formatValue(grammar['tags']),
-        ),
+        _section(strings.grammarTags, _formatValue(grammar['tags'])),
       ],
     );
   }
@@ -250,10 +234,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
 
     if (value is Map) {
       return value.entries
-          .map(
-            (entry) =>
-                '${entry.key}: ${_formatValue(entry.value)}',
-          )
+          .map((entry) => '${entry.key}: ${_formatValue(entry.value)}')
           .join('\n');
     }
 
@@ -262,10 +243,7 @@ class _GrammarDetailPageState extends State<GrammarDetailPage> {
 
   Widget _levelBadge(String level) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: _primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
