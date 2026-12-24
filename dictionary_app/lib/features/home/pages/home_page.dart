@@ -8,7 +8,6 @@ import '../../vocabulary/widgets/vocabulary_section.dart';
 import '../../../shared/widgets/feature_section.dart';
 import '../../../shared/widgets/footer.dart';
 
-
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -19,30 +18,36 @@ class HomePage extends StatelessWidget {
       builder: (context, language, child) {
         final strings = AppStrings(language);
 
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 32),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isMobile = constraints.maxWidth < 600;
 
-              // Thanh tìm kiếm
-              const SearchSection(),
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(
+                top: isMobile ? 20 : 36,
+                bottom: isMobile ? 28 : 48,
+              ),
 
-              const SizedBox(height: 24),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
 
-              // Từ vựng
-              VocabularySection(strings: strings),
-
-              const SizedBox(height: 40),
-
-              // Các tính năng
-              const FeatureSection(),
-
-              const SizedBox(height: 48),
-
-              // Footer
-              Footer(strings: strings),
-            ],
-          ),
+                  return Column(
+                    children: [
+                      SizedBox(height: isMobile ? 20 : 32),
+                      const SearchSection(),
+                      SizedBox(height: isMobile ? 20 : 24),
+                      VocabularySection(strings: strings),
+                      SizedBox(height: isMobile ? 28 : 40),
+                      const FeatureSection(),
+                      SizedBox(height: isMobile ? 32 : 48),
+                      Footer(strings: strings),
+                    ],
+                  );
+                },
+              ),
+            );
+          },
         );
       },
     );

@@ -219,7 +219,12 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
               : RefreshIndicator(
                   onRefresh: loadWords,
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: MediaQuery.sizeOf(context).width < 600
+                          ? 12
+                          : 24,
+                      vertical: 16,
+                    ),
                     itemCount: words.length,
                     itemBuilder: (context, index) {
                       final savedItem = words[index];
@@ -241,7 +246,12 @@ class _VocabularyWordsPageState extends State<VocabularyWordsPage> {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: MediaQuery.sizeOf(context).width < 600
+                                ? 12
+                                : 18,
+                            vertical: 14,
+                          ),
                           onTap: () {
                             openDetail(itemData: itemData, grammar: grammar);
                           },

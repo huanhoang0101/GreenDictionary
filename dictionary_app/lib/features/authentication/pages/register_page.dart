@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language.dart';
@@ -41,35 +40,29 @@ class _RegisterPageState extends State<RegisterPage> {
       final response = await AuthService.signUp(
         email: _emailController.text,
         password: _passwordController.text,
-        data: {
-          'full_name': _nameController.text.trim(),
-        },
+        data: {'full_name': _nameController.text.trim()},
       );
 
       if (!mounted) return;
 
       if (response.user != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.registerSuccess)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.registerSuccess)));
 
         if (response.session != null) {
           Navigator.pop(context);
         } else {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (_) => const LoginPage(),
-            ),
+            MaterialPageRoute(builder: (_) => const LoginPage()),
           );
         }
       }
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.authError)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.authError)));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -92,7 +85,9 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
           body: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(
+                MediaQuery.of(context).size.width < 600 ? 12 : 24,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Card(
@@ -102,7 +97,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(28),
+                    padding: EdgeInsets.all(
+                      MediaQuery.of(context).size.width < 600 ? 20 : 28,
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(

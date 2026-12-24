@@ -124,7 +124,14 @@ class _DashboardPageState extends State<DashboardPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: MediaQuery.sizeOf(context).width < 600
+                          ? 14
+                          : 24,
+                      vertical: MediaQuery.sizeOf(context).width < 600
+                          ? 18
+                          : 24,
+                    ),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1100),
@@ -328,8 +335,8 @@ class _DashboardPageState extends State<DashboardPage> {
             children: [
               Text(
                 strings.dashboard,
-                style: const TextStyle(
-                  fontSize: 28,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).width < 600 ? 24 : 28,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF263238),
                 ),
@@ -375,7 +382,7 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),

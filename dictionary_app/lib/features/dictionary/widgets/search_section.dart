@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,28 +53,25 @@ class _SearchSectionState extends State<SearchSection> {
       isLoading = true;
     });
 
-    _debounce = Timer(
-      const Duration(milliseconds: 350),
-      () async {
-        try {
-          final data = await _service.search(query);
+    _debounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final data = await _service.search(query);
 
-          if (!mounted || query != _controller.text.trim()) return;
+        if (!mounted || query != _controller.text.trim()) return;
 
-          setState(() {
-            suggestions = data.take(5).toList();
-            isLoading = false;
-          });
-        } catch (_) {
-          if (!mounted || query != _controller.text.trim()) return;
+        setState(() {
+          suggestions = data.take(5).toList();
+          isLoading = false;
+        });
+      } catch (_) {
+        if (!mounted || query != _controller.text.trim()) return;
 
-          setState(() {
-            suggestions = [];
-            isLoading = false;
-          });
-        }
-      },
-    );
+        setState(() {
+          suggestions = [];
+          isLoading = false;
+        });
+      }
+    });
   }
 
   void _openSearchResults() {
@@ -91,9 +87,7 @@ class _SearchSectionState extends State<SearchSection> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => SearchResultsPage(query: query),
-      ),
+      MaterialPageRoute(builder: (_) => SearchResultsPage(query: query)),
     );
   }
 
@@ -108,55 +102,53 @@ class _SearchSectionState extends State<SearchSection> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => WordDetailPage(word: word),
-      ),
+      MaterialPageRoute(builder: (_) => WordDetailPage(word: word)),
     );
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AppLanguage>(
       valueListenable: appLanguage,
       builder: (context, language, child) {
         final strings = AppStrings(language);
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 850),
-              child: Column(
-                children: [
-                  Text(
-                    strings.heroTitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF263238),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    strings.heroSubtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Column(
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isMobile = constraints.maxWidth < 600;
+
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 850),
+                  child: Column(
                     children: [
+                      Text(
+                        strings.heroTitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: isMobile ? 25 : 32,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF263238),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        strings.heroSubtitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: isMobile ? 14 : 16,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.grey.shade200,
-                          ),
+                          border: Border.all(color: Colors.grey.shade200),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.05),
@@ -165,46 +157,94 @@ class _SearchSectionState extends State<SearchSection> {
                             ),
                           ],
                         ),
-                        child: Row(
-                          children: [
-                            const SizedBox(width: 12),
-                            const Icon(
-                              Icons.search_rounded,
-                              color: Color(0xFF35A995),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: TextField(
-                                controller: _controller,
-                                onChanged: _onQueryChanged,
-                                onSubmitted: (_) =>
-                                    _openSearchResults(),
-                                decoration: InputDecoration(
-                                  hintText: strings.searchHint,
-                                  border: InputBorder.none,
-                                ),
+                        child: isMobile
+                            ? Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      const SizedBox(width: 8),
+                                      const Icon(
+                                        Icons.search_rounded,
+                                        color: Color(0xFF35A995),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _controller,
+                                          onChanged: _onQueryChanged,
+                                          onSubmitted: (_) =>
+                                              _openSearchResults(),
+                                          decoration: InputDecoration(
+                                            hintText: strings.searchHint,
+                                            border: InputBorder.none,
+                                            isDense: true,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      onPressed: _openSearchResults,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xFF35A995,
+                                        ),
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 14,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(strings.searchButton),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  const SizedBox(width: 12),
+                                  const Icon(
+                                    Icons.search_rounded,
+                                    color: Color(0xFF35A995),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _controller,
+                                      onChanged: _onQueryChanged,
+                                      onSubmitted: (_) => _openSearchResults(),
+                                      decoration: InputDecoration(
+                                        hintText: strings.searchHint,
+                                        border: InputBorder.none,
+                                      ),
+                                    ),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: _openSearchResults,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF35A995),
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 22,
+                                        vertical: 16,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: Text(strings.searchButton),
+                                  ),
+                                ],
                               ),
-                            ),
-                            ElevatedButton(
-                              onPressed: _openSearchResults,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFF35A995),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 22,
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                ),
-                              ),
-                              child: Text(strings.searchButton),
-                            ),
-                          ],
-                        ),
                       ),
                       if (showSuggestions)
                         Container(
@@ -213,30 +253,142 @@ class _SearchSectionState extends State<SearchSection> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.grey.shade200,
-                            ),
+                            border: Border.all(color: Colors.grey.shade200),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: 0.04,
-                                ),
+                                color: Colors.black.withValues(alpha: 0.04),
                                 blurRadius: 12,
                               ),
                             ],
                           ),
                           child: _buildSuggestions(strings),
                         ),
+                      const SizedBox(height: 18),
+                      const LookupHistorySection(),
                     ],
                   ),
-                  const SizedBox(height: 18),
-                  const LookupHistorySection(),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
+    );
+  }
+
+  Widget _buildSearchBox({
+    required AppStrings strings,
+    required bool isMobile,
+  }) {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.all(isMobile ? 10 : 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: isMobile
+              ? Column(
+                  children: [
+                    Row(
+                      children: [
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.search_rounded,
+                          color: Color(0xFF35A995),
+                          size: 24,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: _buildTextField(strings)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    _buildSearchButton(strings, isMobile: true),
+                  ],
+                )
+              : Row(
+                  children: [
+                    const SizedBox(width: 12),
+                    const Icon(
+                      Icons.search_rounded,
+                      color: Color(0xFF35A995),
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: _buildTextField(strings)),
+                    const SizedBox(width: 8),
+                    _buildSearchButton(strings, isMobile: false),
+                  ],
+                ),
+        ),
+
+        if (showSuggestions)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.grey.shade200),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                ),
+              ],
+            ),
+            child: _buildSuggestions(strings),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildTextField(AppStrings strings) {
+    return TextField(
+      controller: _controller,
+      onChanged: _onQueryChanged,
+      onSubmitted: (_) => _openSearchResults(),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: strings.searchHint,
+        border: InputBorder.none,
+        hintStyle: TextStyle(color: Colors.grey.shade500),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      ),
+    );
+  }
+
+  Widget _buildSearchButton(AppStrings strings, {required bool isMobile}) {
+    return SizedBox(
+      width: isMobile ? double.infinity : null,
+      child: ElevatedButton(
+        onPressed: _openSearchResults,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF35A995),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 20 : 24,
+            vertical: 15,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Text(
+          strings.searchButton,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
     );
   }
 
@@ -245,9 +397,7 @@ class _SearchSectionState extends State<SearchSection> {
       return const Padding(
         padding: EdgeInsets.all(20),
         child: Center(
-          child: CircularProgressIndicator(
-            color: Color(0xFF35A995),
-          ),
+          child: CircularProgressIndicator(color: Color(0xFF35A995)),
         ),
       );
     }
@@ -270,16 +420,17 @@ class _SearchSectionState extends State<SearchSection> {
         final displayWord = kanji.isNotEmpty
             ? kanji.first.toString()
             : kana.isNotEmpty
-                ? kana.first.toString()
-                : '';
+            ? kana.first.toString()
+            : '';
 
         return ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 2,
+          ),
           title: Text(
             displayWord,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           subtitle: Text(
             '${kana.join(', ')}  •  '

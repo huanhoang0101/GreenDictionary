@@ -2,8 +2,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../../../core/config/api_config.dart';
+
 class InferredMeaningService {
-  static const String baseUrl = 'http://localhost:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   Future<Map<String, dynamic>> getInferredMeanings({
     required String query,
