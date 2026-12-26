@@ -780,6 +780,7 @@ String get saveGroupsFailed => _get(
   'Could not save changes. Please try again.',
 );
 
+  
   String _get(String vi, String ja, String en) {
     switch (language) {
       case AppLanguage.vi:
@@ -788,6 +789,19 @@ String get saveGroupsFailed => _get(
         return ja;
       case AppLanguage.en:
         return en;
+
+      // Tạm thời dùng tiếng Việt làm ngôn ngữ dự phòng.
+      // Sẽ thay bằng bản dịch thực tế trong giai đoạn localization.
+      case AppLanguage.ko:
+      case AppLanguage.zhCN:
+      case AppLanguage.fr:
+      case AppLanguage.th:
+      case AppLanguage.my:
+      case AppLanguage.bn:
+      case AppLanguage.si:
+      case AppLanguage.mn:
+        return vi;
     }
   }
+
 }

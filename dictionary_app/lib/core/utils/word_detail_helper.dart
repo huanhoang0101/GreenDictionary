@@ -31,12 +31,14 @@ class WordDetailHelper {
     String ja,
     String en,
   ) {
-    switch (language) {
+        switch (language) {
       case AppLanguage.vi:
         return vi;
       case AppLanguage.ja:
         return ja;
       case AppLanguage.en:
+        return en;
+      default:
         return en;
     }
   }
@@ -161,12 +163,14 @@ class WordDetailHelper {
     final values = translations[tag];
     if (values == null) return tag;
 
-    switch (language) {
+        switch (language) {
       case AppLanguage.vi:
         return values[0];
       case AppLanguage.ja:
         return values[1];
       case AppLanguage.en:
+        return values[2];
+      default:
         return values[2];
     }
   }
@@ -221,12 +225,14 @@ class WordDetailHelper {
 
     if (values == null) return tag;
 
-    switch (language) {
+        switch (language) {
       case AppLanguage.vi:
         return values[0];
       case AppLanguage.ja:
         return values[1];
       case AppLanguage.en:
+        return values[2];
+      default:
         return values[2];
     }
   }

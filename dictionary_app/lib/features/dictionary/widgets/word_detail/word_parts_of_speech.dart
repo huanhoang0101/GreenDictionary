@@ -21,7 +21,7 @@ class WordPartsOfSpeech extends StatelessWidget {
     String labelFor(dynamic value) {
       if (value is! Map) return '';
 
-      switch (language) {
+            switch (language) {
         case AppLanguage.vi:
           return value['vietnamese']?.toString() ??
               value['code']?.toString() ?? '';
@@ -29,6 +29,9 @@ class WordPartsOfSpeech extends StatelessWidget {
           return value['japanese']?.toString() ??
               value['code']?.toString() ?? '';
         case AppLanguage.en:
+          return value['english']?.toString() ??
+              value['code']?.toString() ?? '';
+        default:
           return value['english']?.toString() ??
               value['code']?.toString() ?? '';
       }

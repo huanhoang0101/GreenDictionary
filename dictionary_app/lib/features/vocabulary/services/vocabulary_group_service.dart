@@ -1,3 +1,4 @@
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
 
@@ -78,18 +79,26 @@ class VocabularyGroupService {
         .eq('user_id', user.id);
   }
 
-  // Xóa nhóm từ vựng.
-  static Future<void> deleteGroup(String groupId) async {
+  // Xóa nhóm và tự động xóa các mục không còn thuộc nhóm nào.
+  // Trả về số mục đã lưu bị xóa khỏi saved_vocabulary.
+  static Future<int> deleteGroup(String groupId) async {
     final user = _client.auth.currentUser;
 
     if (user == null) {
       throw Exception('Vui lòng đăng nhập để xóa nhóm từ vựng.');
     }
 
-    await _client
-        .from('vocabulary_groups')
-        .delete()
-        .eq('id', groupId)
-        .eq('user_id', user.id);
+    final result = await _client.rpc(
+      'delete_vocabulary_group',
+      params: {
+        'p_group_id': groupId,
+      },
+    );
+
+    if (result is int) {
+      return result;
+    }
+
+    return int.tryParse(result.toString()) ?? 0;
   }
 }
