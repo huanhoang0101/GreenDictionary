@@ -35,7 +35,8 @@ class WordConjugation extends StatelessWidget {
 
     if (forms.isEmpty) return const SizedBox.shrink();
 
-    String getFormLabel(Map<String, dynamic> form) {
+   
+          String getFormLabel(Map<String, dynamic> form) {
       switch (language) {
         case AppLanguage.vi:
           return form['vietnamese']?.toString() ??
@@ -46,8 +47,12 @@ class WordConjugation extends StatelessWidget {
         case AppLanguage.en:
           return form['english']?.toString() ??
               form['japanese']?.toString() ?? '';
+        default:
+          return form['english']?.toString() ??
+              form['japanese']?.toString() ?? '';
       }
     }
+  
 
     return Container(
       width: double.infinity,

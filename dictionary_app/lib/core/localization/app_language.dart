@@ -3,7 +3,19 @@ import 'package:flutter/material.dart';
 
 import '../config/supabase_config.dart';
 
-enum AppLanguage { vi, ja, en }
+enum AppLanguage {
+  vi,
+  ja,
+  en,
+  ko,
+  zhCN,
+  fr,
+  th,
+  my,
+  bn,
+  si,
+  mn,
+}
 
 const AppLanguage defaultAppLanguage = AppLanguage.ja;
 
@@ -18,6 +30,22 @@ String languageCode(AppLanguage language) {
       return 'ja';
     case AppLanguage.en:
       return 'en';
+    case AppLanguage.ko:
+      return 'ko';
+    case AppLanguage.zhCN:
+      return 'zh-CN';
+    case AppLanguage.fr:
+      return 'fr';
+    case AppLanguage.th:
+      return 'th';
+    case AppLanguage.my:
+      return 'my';
+    case AppLanguage.bn:
+      return 'bn';
+    case AppLanguage.si:
+      return 'si';
+    case AppLanguage.mn:
+      return 'mn';
   }
 }
 
@@ -25,16 +53,32 @@ AppLanguage appLanguageFromCode(dynamic value) {
   switch (value?.toString().toLowerCase()) {
     case 'vi':
       return AppLanguage.vi;
+    case 'ja':
+      return AppLanguage.ja;
     case 'en':
       return AppLanguage.en;
-    case 'ja':
+    case 'ko':
+      return AppLanguage.ko;
+    case 'zh-cn':
+      return AppLanguage.zhCN;
+    case 'fr':
+      return AppLanguage.fr;
+    case 'th':
+      return AppLanguage.th;
+    case 'my':
+      return AppLanguage.my;
+    case 'bn':
+      return AppLanguage.bn;
+    case 'si':
+      return AppLanguage.si;
+    case 'mn':
+      return AppLanguage.mn;
     default:
-      return AppLanguage.ja;
+      return defaultAppLanguage;
   }
 }
 
 /// Đọc ngôn ngữ đã lưu của tài khoản.
-/// Nếu chưa đăng nhập hoặc chưa có dữ liệu thì dùng tiếng Nhật.
 Future<void> initializeAppLanguage() async {
   appLanguage.value = defaultAppLanguage;
 
@@ -55,8 +99,7 @@ Future<void> initializeAppLanguage() async {
   }
 }
 
-/// Đổi giao diện ngay lập tức.
-/// Nếu đã đăng nhập thì lưu lựa chọn vào profiles.
+/// Đổi giao diện và lưu lựa chọn vào profiles.
 Future<void> changeLanguage(AppLanguage language) async {
   appLanguage.value = language;
 
@@ -72,7 +115,7 @@ Future<void> changeLanguage(AppLanguage language) async {
       .eq('id', user.id);
 }
 
-/// Sau khi đăng xuất, trở về ngôn ngữ mặc định của khách.
+/// Đưa khách chưa đăng nhập về ngôn ngữ mặc định.
 void resetGuestLanguage() {
   appLanguage.value = defaultAppLanguage;
 }
